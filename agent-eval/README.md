@@ -1,0 +1,92 @@
+# Lab 4. Agent evaluation harness
+
+Hiring signal: tool calling, sandboxing, deterministic grading, failure injection, cost per successful task, abstention, and a failure taxonomy.
+
+**Question.** Does verifier-plus-retry beat ReAct by enough to pay for its tokens, once a compute-matched extra-step control is in the table?
+
+This directory is self-contained. Run commands from `agent-eval`.
+
+## Frozen setup
+
+| Item | Value |
+| --- | --- |
+| Model | `Qwen/Qwen3-8B-AWQ` |
+| Revision | `4da05a8edb55c6046cce958586c33b61da07bb79` |
+| Engine | vLLM 0.11.2 |
+| Tool parser | `--enable-auto-tool-choice --tool-call-parser hermes` |
+| Thinking | off (`enable_thinking: false`) |
+| Context | `--max-model-len 8192` (raised from 4096 so stuffed prompts and 6-step traces fit) |
+| Output cap | 512 new tokens per call (raised from 192) |
+| GPU | one L4, `cpu=4`, `memory=32768` |
+| Prefix cache | on |
+| Planning concurrency | 8, fallback 4 |
+
+The Python tool does **not** run in-process. Each call starts a fresh interpreter, applies CPU/memory/file limits, uses a private temp directory, and enters a user+network namespace when the kernel allows `unshare --user --net`.
+
+## Suite
+
+168 tasks, 24 per category:
+
+1. Single-document lookup
+2. Multi-hop search plus calculation
+3. SQL aggregation and comparison
+4. Ambiguous request where clarification is correct
+5. Unanswerable request where abstention is correct
+6. Tool failure or contradictory documents
+7. Multi-step cascade
+
+World: fictional Cedar Ridge Athletic League, seed 2026. Gold answers are programmatic.
+
+Policies: `closed_book`, `stuffed`, `react`, `react_extra`, `verifier_retry`.
+
+## CPU tests
+
+```sh
+cd agent-eval
+python -m pip install -r requirements.txt
+PYTHONPATH=. python -m pytest -q
+```
+
+Rebuild the frozen suite:
+
+```sh
+PYTHONPATH=. python -c "from eval.generate_tasks import write_suite; write_suite('data')"
+```
+
+## One-command eval
+
+Against a local OpenAI-compatible server:
+
+```sh
+PYTHONPATH=. python -m eval.run --policy react --limit 20 --base-url http://127.0.0.1:8000/v1
+```
+
+`--mock` runs a CPU stand-in. Mock output is a harness check, not a model result.
+
+## Modal
+
+Requires `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, or `~/.modal.toml`.
+
+```sh
+python -m pip install modal
+modal run modal_lab.py --phase smoke
+modal run modal_lab.py --phase all
+```
+
+The Modal function starts vLLM, runs the selected phase, then terminates the server. It does not publish a URL. Stop leftover apps with `modal app stop agent-eval-lab4` if a run is interrupted.
+
+Dollar caps from the proposal are planning figures. This lab still stops containers when the job ends.
+
+## Human labels
+
+Programmatic grades are the success metric. After real traces exist, sample 50 traces for a person to label:
+
+```sh
+PYTHONPATH=. python -m eval.labeling --traces runs/.../traces_react.jsonl --out labeling/sample-50.jsonl
+```
+
+See [labeling/PROTOCOL.md](labeling/PROTOCOL.md). Do not fill that file with model-made labels.
+
+## Results
+
+GPU numbers are absent until a credentialed Modal run finishes. See [results/README.md](results/README.md).
