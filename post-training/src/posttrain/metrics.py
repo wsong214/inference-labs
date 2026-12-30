@@ -12,7 +12,12 @@ REFUSAL_RE = re.compile(
 )
 GSM_HASH_RE = re.compile(r"####\s*([-+]?[0-9][0-9,]*(?:\.[0-9]+)?)")
 NUMBER_RE = re.compile(r"[-+]?[0-9][0-9,]*(?:\.[0-9]+)?")
-MMLU_RE = re.compile(r"\b([ABCD])\b")
+MMLU_LONE_RE = re.compile(r"^\s*\(?([ABCD])\)?(?:[\.\:\)])?\s*$", re.IGNORECASE)
+MMLU_LEADING_RE = re.compile(r"^\s*\(?([ABCD])\)?[\.\:\)]\s+\S", re.IGNORECASE)
+MMLU_MARKER_RE = re.compile(
+    r"(?:final\s+answer|answer|choice|option)\s*(?:is|:)?\s*\(?\s*([ABCD])\s*\)?",
+    re.IGNORECASE,
+)
 
 
 def normalize_number(text: str) -> str | None:
@@ -28,19 +33,34 @@ def normalize_number(text: str) -> str | None:
     return str(value)
 
 
-def extract_gsm8k_answer(text: str) -> str | None:
+def extract_gsm8k_strict(text: str) -> str | None:
+    """Read the GSM8K answer only from a #### line."""
     hashed = GSM_HASH_RE.findall(text or "")
-    if hashed:
-        return normalize_number(hashed[-1])
+    if not hashed:
+        return None
+    return normalize_number(hashed[-1])
+
+
+def extract_gsm8k_flexible(text: str) -> str | None:
+    """Use the #### answer when present, otherwise the last number."""
+    strict = extract_gsm8k_strict(text)
+    if strict is not None:
+        return strict
     numbers = NUMBER_RE.findall(text or "")
     if not numbers:
         return None
     return normalize_number(numbers[-1])
 
 
-def gsm8k_correct(prediction: str, gold: str) -> bool:
-    gold_answer = extract_gsm8k_answer(gold) or normalize_number(gold)
-    pred_answer = extract_gsm8k_answer(prediction)
+def extract_gsm8k_answer(text: str) -> str | None:
+    """Default GSM8K parse is the strict #### line."""
+    return extract_gsm8k_strict(text)
+
+
+def gsm8k_correct(prediction: str, gold: str, flexible: bool = False) -> bool:
+    gold_answer = extract_gsm8k_flexible(gold) or normalize_number(gold)
+    extract = extract_gsm8k_flexible if flexible else extract_gsm8k_strict
+    pred_answer = extract(prediction)
     return gold_answer is not None and pred_answer == gold_answer
 
 
@@ -48,12 +68,19 @@ def extract_mmlu_choice(text: str) -> str | None:
     if not text:
         return None
     stripped = text.strip()
-    if stripped[:1].upper() in {"A", "B", "C", "D"} and (
-        len(stripped) == 1 or stripped[1] in {".", ")", ":", " "}
-    ):
-        return stripped[:1].upper()
-    matches = MMLU_RE.findall(stripped.upper())
-    return matches[0] if matches else None
+    lone = MMLU_LONE_RE.match(stripped)
+    if lone:
+        return lone.group(1).upper()
+    leading = MMLU_LEADING_RE.match(stripped)
+    marked = [match.upper() for match in MMLU_MARKER_RE.findall(stripped)]
+    letters = []
+    if leading:
+        letters.append(leading.group(1).upper())
+    letters.extend(marked)
+    unique = {letter for letter in letters if letter in {"A", "B", "C", "D"}}
+    if len(unique) == 1:
+        return unique.pop()
+    return None
 
 
 def mmlu_correct(prediction: str, gold: str) -> bool:

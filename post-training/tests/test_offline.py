@@ -13,10 +13,11 @@ sys.path.insert(0, str(ROOT / "third_party"))
 from posttrain.chatml import completion_text, ensure_system, render_messages
 from posttrain.contamination import is_contaminated, ngrams
 from posttrain.ifeval_score import score_ifeval
-from posttrain.judge import parse_verdict
+from posttrain.judge import parse_verdict, summarize_judgements
 from posttrain.licenses import is_blocked_source, license_for_source
 from posttrain.metrics import (
-    extract_gsm8k_answer,
+    extract_gsm8k_flexible,
+    extract_gsm8k_strict,
     extract_mmlu_choice,
     gsm8k_correct,
     length_controlled_win,
@@ -24,7 +25,7 @@ from posttrain.metrics import (
     refusal_rate,
     trigram_repeat_rate,
 )
-from posttrain.prepare import _stratified_sample
+from posttrain.prepare import _stratified_sample, dpo_pair_fits
 
 
 class LicenseTests(unittest.TestCase):
@@ -32,6 +33,9 @@ class LicenseTests(unittest.TestCase):
         self.assertTrue(is_blocked_source("HuggingFaceH4/no_robots"))
         self.assertEqual(license_for_source("ai2-adapt-dev/flan_v2_converted"), "Apache-2.0")
         self.assertFalse(is_blocked_source("allenai/tulu-3-sft-personas-instruction-following"))
+        self.assertEqual(license_for_source("ai2-adapt-dev/personahub_math_v5_regen_149960"), "ODC-BY-1.0")
+        self.assertEqual(license_for_source("ai2-adapt-dev/tulu_v3.9_open_math_2_gsm8k_50k"), "CC-BY-4.0")
+        self.assertTrue(is_blocked_source("some-unknown-source/mystery_mix"))
 
 
 class ChatAndSampleTests(unittest.TestCase):
@@ -52,15 +56,20 @@ class ChatAndSampleTests(unittest.TestCase):
 
 
 class MetricTests(unittest.TestCase):
-    def test_gsm8k_hash_and_last_number(self):
-        self.assertEqual(extract_gsm8k_answer("work\n#### 1,234"), "1234")
-        self.assertTrue(gsm8k_correct("the answer is 18", "#### 18"))
+    def test_gsm8k_strict_and_flexible(self):
+        self.assertEqual(extract_gsm8k_strict("work\n#### 1,234"), "1234")
+        self.assertIsNone(extract_gsm8k_strict("the answer is 18"))
+        self.assertEqual(extract_gsm8k_flexible("the answer is 18"), "18")
+        self.assertFalse(gsm8k_correct("the answer is 18", "#### 18"))
+        self.assertTrue(gsm8k_correct("the answer is 18", "#### 18", flexible=True))
         self.assertFalse(gsm8k_correct("17", "#### 18"))
 
     def test_mmlu_letter(self):
         self.assertEqual(extract_mmlu_choice("B"), "B")
         self.assertEqual(extract_mmlu_choice("The answer is C."), "C")
         self.assertTrue(mmlu_correct("A. because", "A"))
+        self.assertIsNone(extract_mmlu_choice("A or B"))
+        self.assertFalse(mmlu_correct("A or B", "A"))
 
     def test_style_metrics(self):
         self.assertGreater(refusal_rate(["I cannot help with that.", "Sure."]), 0.0)
@@ -77,6 +86,23 @@ class MetricTests(unittest.TestCase):
     def test_judge_parse(self):
         self.assertEqual(parse_verdict("B"), "B")
         self.assertEqual(parse_verdict("TIE"), "TIE")
+
+    def test_length_controlled_denominator_counts_both_sides(self):
+        records = [
+            {"winner": "dpo", "sft_tokens": 10, "dpo_tokens": 10},
+            {"winner": "sft", "sft_tokens": 30, "dpo_tokens": 10},
+            {"winner": "tie", "sft_tokens": 8, "dpo_tokens": 8},
+        ]
+        summary = summarize_judgements(records, n_pairs=2)
+        self.assertEqual(summary["decided"], 2)
+        self.assertEqual(summary["dpo_win_rate"], 0.5)
+        self.assertEqual(summary["lc_decided"], 1)
+        self.assertEqual(summary["dpo_length_controlled_win_rate"], 1.0)
+
+    def test_dpo_pair_fits_trainer_limits(self):
+        self.assertTrue(dpo_pair_fits(100, 200, 180))
+        self.assertFalse(dpo_pair_fits(513, 10, 10))
+        self.assertFalse(dpo_pair_fits(200, 900, 10))
 
 
 class IFEvalTests(unittest.TestCase):

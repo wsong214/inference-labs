@@ -20,7 +20,7 @@ One seed (42). A 1-point DPO gap is not a real effect. A null GSM8K delta with a
 | Set | n | Role |
 | --- | ---: | --- |
 | IFEval | 541 | prompt-strict and instruction-strict |
-| GSM8K | 200, seed 42 | collapse and reasoning screen |
+| GSM8K | 200, seed 42 | collapse and reasoning screen; strict `####` match and flexible last-number match |
 | MMLU | 570 (10 per subject) | forgetting screen, 0-shot |
 | Length / refusal / 3-gram repeat | all generations | style confound |
 | Pairwise | 40 held-out prompts, order swapped | 32B open-model judge |
@@ -35,7 +35,7 @@ python -m unittest tests.test_offline -v
 python scripts/prepare_data.py
 ```
 
-`prepare_data.py` drops No Robots and other non-commercial sources, drops examples that do not fit 1,024 tokens, runs an 8-gram overlap check against IFEval, GSM8K, and MMLU, and writes the pinned eval ids. The committed slice has 6,000 SFT examples, 3,065,152 packed tokens, and 2,000 DPO pairs.
+`prepare_data.py` drops No Robots, other non-commercial sources, and sources whose license is unknown. It drops examples that do not fit 1,024 tokens, runs an 8-gram overlap check against IFEval, GSM8K, and MMLU, and writes the pinned eval ids. DPO pairs are kept only when prompt tokens plus each completion fit the trainer limits (`max_prompt_length=512`, `max_length=1024`). The committed slice has 6,000 SFT examples, 3,065,152 packed tokens, and 2,000 DPO pairs.
 
 ## Modal
 

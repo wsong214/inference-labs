@@ -29,6 +29,11 @@ SOURCE_LICENSES = {
     "sciriff": "ODC-BY-1.0",
     "evol-codealpaca": "Apache-2.0",
     "codealpaca": "Apache-2.0",
+    "personahub": "ODC-BY-1.0",
+    "hard_coded": "CC-BY-4.0",
+    "table_gpt": "MIT",
+    "open_math": "CC-BY-4.0",
+    "openmath": "CC-BY-4.0",
 }
 
 NONCOMMERCIAL_MARKERS = ("nc", "noncommercial", "non-commercial", "cc-by-nc")
@@ -52,6 +57,6 @@ def is_blocked_source(source: str) -> bool:
         return True
     license_name = license_for_source(source).lower()
     if license_name == "unknown":
-        # Keep unknown sources only when the name itself is not NC-tagged.
-        return any(marker in key for marker in NONCOMMERCIAL_MARKERS)
+        # Drop sources whose card has not been checked.
+        return True
     return any(marker in license_name for marker in NONCOMMERCIAL_MARKERS)

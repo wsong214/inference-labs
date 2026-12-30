@@ -280,12 +280,24 @@ def train_dpo(
     return metrics
 
 
-def reload_adapter(adapter_dir: Path) -> dict:
-    """Smoke check: load the saved adapter onto the base model."""
+def reload_adapter(adapter_dir: Path, base_dir: str | Path | None = None) -> dict:
+    """Smoke check: load the saved adapter onto the base or merged SFT weights."""
     import torch
     from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    model, tokenizer = _load_base()
+    if base_dir is None:
+        model, tokenizer = _load_base()
+        loaded_from = BASE_MODEL
+    else:
+        tokenizer = AutoTokenizer.from_pretrained(base_dir)
+        apply_chatml(tokenizer)
+        model = AutoModelForCausalLM.from_pretrained(
+            base_dir,
+            torch_dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+        )
+        loaded_from = str(base_dir)
     model = PeftModel.from_pretrained(model, str(adapter_dir))
     model.eval()
     prompt = tokenizer.apply_chat_template(
@@ -300,4 +312,9 @@ def reload_adapter(adapter_dir: Path) -> dict:
     with torch.no_grad():
         out = model.generate(**inputs, max_new_tokens=16, do_sample=False)
     text = tokenizer.decode(out[0][inputs["input_ids"].shape[-1] :], skip_special_tokens=True)
-    return {"reloaded": True, "sample": text, "adapter_dir": str(adapter_dir)}
+    return {
+        "reloaded": True,
+        "sample": text,
+        "adapter_dir": str(adapter_dir),
+        "base_dir": loaded_from,
+    }

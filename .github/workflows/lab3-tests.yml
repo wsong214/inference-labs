@@ -1,0 +1,24 @@
+name: Lab 3 tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lab3-post-training:
+    name: Lab 3 post-training
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: post-training
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest tests.test_offline -v

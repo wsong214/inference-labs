@@ -14,6 +14,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
 
+**[Lab 3 post-training](post-training/README.md)** (`post-training`) asks whether DPO after a short LoRA SFT run on Qwen2.5-7B improves instruction following and reasoning, or mainly changes length and polish. Run CPU prep and Modal commands from `post-training`.
+
 ## Tests
 
 From each project directory:
@@ -34,6 +36,10 @@ pytest -q lab/tests
 cd ../speculative-decoding
 python -m pip install -r requirements.txt
 python -m unittest tests.test_offline
+
+cd ../post-training
+python -m pip install -r requirements.txt
+python -m unittest tests.test_offline -v
 ```
 
 ## License

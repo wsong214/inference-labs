@@ -26,6 +26,17 @@ results_vol = modal.Volume.from_name("lab3-results", create_if_missing=True, ver
 CPU = 4
 MEMORY = 32768
 SCALEDOWN = 10
+HF_SECRETS = [modal.Secret.from_name("huggingface-secret")]
+
+
+def _apply_hf_token() -> None:
+    """Copy a Hugging Face token into HF_TOKEN. Never print secret values."""
+    for name in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_TOKEN"):
+        value = os.environ.get(name)
+        if value:
+            os.environ["HF_TOKEN"] = value
+            os.environ.setdefault("HUGGING_FACE_HUB_TOKEN", value)
+            return
 
 train_image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -82,11 +93,13 @@ def _commit():
     memory=8192,
     timeout=3600,
     volumes={HF_MOUNT: hf_vol},
+    secrets=HF_SECRETS,
     scaledown_window=SCALEDOWN,
 )
 def cache_weights() -> dict:
     from huggingface_hub import snapshot_download
 
+    _apply_hf_token()
     models = [
         ("Qwen/Qwen2.5-7B", "d149729398750b98c0af14eb82c78cfe92750796"),
         ("Qwen/Qwen2.5-32B-Instruct-AWQ", "5c7cb76a268fc6cfbb9c4777eb24ba6e27f9ee6c"),
@@ -106,12 +119,14 @@ def cache_weights() -> dict:
     memory=MEMORY,
     timeout=4 * 3600,
     volumes={HF_MOUNT: hf_vol, RESULTS_MOUNT: results_vol},
+    secrets=HF_SECRETS,
     scaledown_window=SCALEDOWN,
 )
 def run_sft(run_id: str, smoke: bool = False, n_examples: int = 6000) -> dict:
     import sys
     from pathlib import Path as _Path
 
+    _apply_hf_token()
     sys.path.insert(0, f"{REMOTE_ROOT}/src")
     from posttrain.train import merge_adapter, reload_adapter, train_sft
 
@@ -141,12 +156,14 @@ def run_sft(run_id: str, smoke: bool = False, n_examples: int = 6000) -> dict:
     memory=MEMORY,
     timeout=4 * 3600,
     volumes={HF_MOUNT: hf_vol, RESULTS_MOUNT: results_vol},
+    secrets=HF_SECRETS,
     scaledown_window=SCALEDOWN,
 )
 def run_dpo(run_id: str, smoke: bool = False, n_pairs: int = 2000) -> dict:
     import sys
     from pathlib import Path as _Path
 
+    _apply_hf_token()
     sys.path.insert(0, f"{REMOTE_ROOT}/src")
     from posttrain.train import merge_adapter, reload_adapter, train_dpo, train_sft
 
@@ -167,7 +184,7 @@ def run_dpo(run_id: str, smoke: bool = False, n_pairs: int = 2000) -> dict:
             merge_adapter(sft_dir / "adapter", merged)
         out = results / "smoke_dpo"
         metrics = train_dpo(data, merged, out, max_steps=20)
-        metrics["reload"] = reload_adapter(out / "adapter")
+        metrics["reload"] = reload_adapter(out / "adapter", base_dir=merged)
         _commit()
         return metrics
 
@@ -186,12 +203,14 @@ def run_dpo(run_id: str, smoke: bool = False, n_pairs: int = 2000) -> dict:
     memory=MEMORY,
     timeout=3 * 3600,
     volumes={HF_MOUNT: hf_vol, RESULTS_MOUNT: results_vol},
+    secrets=HF_SECRETS,
     scaledown_window=SCALEDOWN,
 )
 def run_eval(run_id: str, checkpoint: str) -> dict:
     import sys
     from pathlib import Path as _Path
 
+    _apply_hf_token()
     sys.path.insert(0, f"{REMOTE_ROOT}/src")
     from posttrain.generate import generate_vllm
     from posttrain.pins import BASE_MODEL
@@ -222,12 +241,14 @@ def run_eval(run_id: str, checkpoint: str) -> dict:
     memory=MEMORY,
     timeout=2 * 3600,
     volumes={HF_MOUNT: hf_vol, RESULTS_MOUNT: results_vol},
+    secrets=HF_SECRETS,
     scaledown_window=SCALEDOWN,
 )
 def run_judge(run_id: str) -> dict:
     import sys
     from pathlib import Path as _Path
 
+    _apply_hf_token()
     sys.path.insert(0, f"{REMOTE_ROOT}/src")
     from posttrain.io_utils import read_jsonl
     from posttrain.judge import build_pairs, judge_pairs_vllm

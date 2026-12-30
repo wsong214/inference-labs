@@ -280,6 +280,17 @@ def _pair_texts(tokenizer, prompt: str, completion: str) -> tuple[str, str]:
     return prompt_text, full_text
 
 
+def dpo_pair_fits(n_prompt: int, n_chosen_completion: int, n_rejected_completion: int) -> bool:
+    """Keep a pair only when the trainer can see the full prompt and both completions."""
+    if n_prompt > MAX_PROMPT_LENGTH:
+        return False
+    if n_prompt + n_chosen_completion > MAX_LENGTH:
+        return False
+    if n_prompt + n_rejected_completion > MAX_LENGTH:
+        return False
+    return True
+
+
 def prepare_dpo(out_dir: Path, n_pairs: int = DPO_PAIRS) -> dict:
     from datasets import load_dataset
 
@@ -295,10 +306,23 @@ def prepare_dpo(out_dir: Path, n_pairs: int = DPO_PAIRS) -> dict:
         if not pending:
             return
         prompt_lens = _batch_lens(tokenizer, [item["prompt_text"] for item in pending])
-        chosen_lens = _batch_lens(tokenizer, [item["chosen_text"] for item in pending])
-        rejected_lens = _batch_lens(tokenizer, [item["rejected_text"] for item in pending])
-        for item, n_prompt, n_chosen, n_rejected in zip(pending, prompt_lens, chosen_lens, rejected_lens):
-            if n_prompt > MAX_PROMPT_LENGTH or n_chosen > MAX_LENGTH or n_rejected > MAX_LENGTH:
+        chosen_full_lens = _batch_lens(tokenizer, [item["chosen_text"] for item in pending])
+        rejected_full_lens = _batch_lens(tokenizer, [item["rejected_text"] for item in pending])
+        chosen_comp_lens = _batch_lens(
+            tokenizer, [item["chosen"] + (tokenizer.eos_token or "") for item in pending]
+        )
+        rejected_comp_lens = _batch_lens(
+            tokenizer, [item["rejected"] + (tokenizer.eos_token or "") for item in pending]
+        )
+        for item, n_prompt, n_chosen, n_rejected, n_chosen_comp, n_rejected_comp in zip(
+            pending, prompt_lens, chosen_full_lens, rejected_full_lens, chosen_comp_lens, rejected_comp_lens
+        ):
+            if n_prompt > MAX_PROMPT_LENGTH:
+                drop["prompt_length"] += 1
+                drop["length"] += 1
+                continue
+            if not dpo_pair_fits(n_prompt, n_chosen_comp, n_rejected_comp):
+                drop["pair_length"] += 1
                 drop["length"] += 1
                 continue
             kept.append(
@@ -313,6 +337,8 @@ def prepare_dpo(out_dir: Path, n_pairs: int = DPO_PAIRS) -> dict:
                     "n_prompt": n_prompt,
                     "n_chosen": n_chosen,
                     "n_rejected": n_rejected,
+                    "n_chosen_completion": n_chosen_comp,
+                    "n_rejected_completion": n_rejected_comp,
                 }
             )
         pending.clear()

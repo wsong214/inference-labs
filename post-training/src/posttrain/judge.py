@@ -33,6 +33,39 @@ def parse_verdict(text: str) -> str:
     return match.group(1) if match else "TIE"
 
 
+def summarize_judgements(records: list[dict], n_pairs: int) -> dict:
+    """Raw win rate uses every decided judgment. Length-controlled uses only close-length wins."""
+    dpo_wins = 0.0
+    dpo_lc_wins = 0.0
+    decided = 0
+    lc_decided = 0
+    for row in records:
+        winner = row["winner"]
+        if winner == "tie":
+            continue
+        decided += 1
+        if winner == "dpo":
+            dpo_wins += 1
+            winner_len, loser_len = row["dpo_tokens"], row["sft_tokens"]
+        else:
+            winner_len, loser_len = row["sft_tokens"], row["dpo_tokens"]
+        if length_controlled_win(winner_len, loser_len):
+            lc_decided += 1
+            if winner == "dpo":
+                dpo_lc_wins += 1
+    return {
+        "judge_model": JUDGE_MODEL,
+        "judge_revision": JUDGE_REVISION,
+        "n_pairs": n_pairs,
+        "n_judgements": len(records),
+        "dpo_win_rate": (dpo_wins / decided) if decided else None,
+        "dpo_length_controlled_win_rate": (dpo_lc_wins / lc_decided) if lc_decided else None,
+        "ties": sum(1 for row in records if row["winner"] == "tie"),
+        "decided": decided,
+        "lc_decided": lc_decided,
+    }
+
+
 def build_pairs(sft_rows: list[dict], dpo_rows: list[dict]) -> list[dict]:
     dpo_by_id = {(row["set"], str(row["id"])): row for row in dpo_rows if row["set"] == "pairwise"}
     pairs = []
@@ -81,10 +114,6 @@ def judge_pairs_vllm(pairs: list[dict], output_dir: Path) -> dict:
         meta.append(("dpo_first", pair))
     outputs = llm.generate(prompts, sampling)
     records = []
-    dpo_wins = 0.0
-    dpo_lc_wins = 0.0
-    decided = 0
-    lc_decided = 0
     for (order, pair), output in zip(meta, outputs):
         verdict = parse_verdict(output.outputs[0].text)
         if order == "sft_first":
@@ -112,30 +141,8 @@ def judge_pairs_vllm(pairs: list[dict], output_dir: Path) -> dict:
                 "dpo_tokens": pair["dpo_tokens"],
             }
         )
-        if winner == "tie":
-            continue
-        decided += 1
-        if winner == "dpo":
-            dpo_wins += 1
-            if length_controlled_win(pair["dpo_tokens"], pair["sft_tokens"]):
-                dpo_lc_wins += 1
-                lc_decided += 1
-            else:
-                lc_decided += 1
-        else:
-            if length_controlled_win(pair["sft_tokens"], pair["dpo_tokens"]):
-                lc_decided += 1
     write_jsonl(output_dir / "pairwise_judgements.jsonl", records)
-    summary = {
-        "judge_model": JUDGE_MODEL,
-        "judge_revision": JUDGE_REVISION,
-        "n_pairs": len(pairs),
-        "n_judgements": len(records),
-        "dpo_win_rate": (dpo_wins / decided) if decided else None,
-        "dpo_length_controlled_win_rate": (dpo_lc_wins / lc_decided) if lc_decided else None,
-        "ties": sum(1 for row in records if row["winner"] == "tie"),
-        "decided": decided,
-    }
+    summary = summarize_judgements(records, n_pairs=len(pairs))
     write_json(output_dir / "pairwise_summary.json", summary)
     del llm
     return summary
