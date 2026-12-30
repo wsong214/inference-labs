@@ -18,11 +18,11 @@ These are medians across three repeats. The smaller budget helped both short-req
 
 In the goodput analysis, a request counts only if it meets both its first-token and mean output-token latency targets. Under the illustrative interactive targets at 12 requests/sec, the 1,024-token configuration raised median short-request goodput from **3.47 to 6.78 requests/sec** and long-request goodput from **0.50 to 0.82 requests/sec**. At 24 requests/sec, short-request goodput fell from **1.47 to 0.76 requests/sec** even as short p99 TTFT improved. [Goodput figure](results/goodput.png) · [Per-repeat CSV](results/goodput.csv)
 
-I then held the arrival times and prompt mix fixed and moved the long prompts into bursts at 12 requests/sec. Throughput stayed near 727–729 output tokens/sec, but short requests waited longer for their first token. In the same-session 8,192-token control, turning chunking on raised burst short p99 TTFT from **393 to 676 ms** and the p95 of each short request’s largest token gap from **212 to 352 ms**. The earlier 1,024-token run had a much smaller gap, **55 ms**, and a slower p99 first token, **753 ms**. The two Modal runs used separate T4 sessions. [Lab notes](LAB_NOTES.md#what-changed-when-long-prompts-arrived-in-bursts) · [Raw traces](https://github.com/wsong214/llm-serving-lab/releases/tag/v1.1.0)
+I then held the arrival times and prompt mix fixed and moved the long prompts into bursts at 12 requests/sec. Throughput stayed near 727–729 output tokens/sec, but short requests waited longer for their first token. In the same-session 8,192-token control, turning chunking on raised burst short p99 TTFT from **393 to 676 ms** and the p95 of each short request’s largest token gap from **212 to 352 ms**. The earlier 1,024-token run had a much smaller gap, **55 ms**, and a slower p99 first token, **753 ms**. The two Modal runs used separate T4 sessions. [Lab notes](LAB_NOTES.md#what-changed-when-long-prompts-arrived-in-bursts) · [Raw traces](https://github.com/wsong214/inference-labs/releases/tag/llm-serving/v1.1.0)
 
 ## Run in Google Colab
 
-1. Open [Google Colab](https://colab.research.google.com/) and upload [LLM Serving Lab Colab.ipynb](LLM%20Serving%20Lab%20Colab.ipynb). Run the setup and analysis cells on a CPU runtime. Download `llm-serving-lab-colab.zip` from the [release assets](https://github.com/wsong214/llm-serving-lab/releases/tag/v1.0.0) and upload it when prompted.
+1. Open [Google Colab](https://colab.research.google.com/) and upload [LLM Serving Lab Colab.ipynb](LLM%20Serving%20Lab%20Colab.ipynb). Run the setup and analysis cells on a CPU runtime. Download `llm-serving-lab-colab.zip` from the [release assets](https://github.com/wsong214/inference-labs/releases/tag/llm-serving/v1.0.0) and upload it when prompted.
 2. For fresh measurements, select **Runtime → Change runtime type → T4 GPU** and rerun setup. In section 4, enable the load sweep, the budget sweep, or the original replay with probes. The notebook installs the GPU dependencies, runs a smoke test, and starts the selected jobs after it passes.
 3. Download the new ZIP in section 5. The `analysis/` directory contains the audited original results and trace plots. The `sweeps/` directory contains any fresh runs, their settings and traces, and plots from completed sweeps.
 
@@ -85,7 +85,7 @@ python -m pytest -q
 
 ## Reproduce the published follow-up analysis
 
-Download [follow-up-sweeps.zip](https://github.com/wsong214/llm-serving-lab/releases/download/v1.0.0/follow-up-sweeps.zip) from the release and extract it in this lab directory. The archive contains the raw request and memory traces, effective scheduler settings, run metadata, and per-run result CSVs for the load sweep, budget sweep, reference replay, and successful smoke run. The GPU UUID has been replaced with a shared session label and machine-local output paths have been removed from the metadata.
+Download [follow-up-sweeps.zip](https://github.com/wsong214/inference-labs/releases/download/llm-serving/v1.0.0/follow-up-sweeps.zip) from the release and extract it in this lab directory. The archive contains the raw request and memory traces, effective scheduler settings, run metadata, and per-run result CSVs for the load sweep, budget sweep, reference replay, and successful smoke run. The GPU UUID has been replaced with a shared session label and machine-local output paths have been removed from the metadata.
 
 Install the CPU dependencies and regenerate the sweep summaries and figures from the extracted run folders.
 
@@ -139,7 +139,7 @@ Use a fresh output filename for each run. The script saves completed artifacts w
 
 ### Reproduce the Modal burst summaries
 
-Download the two Modal trace archives from the [v1.1.0 release](https://github.com/wsong214/llm-serving-lab/releases/tag/v1.1.0) and extract them to separate directories. Both contain a `burst/` run folder. With the CPU requirements installed, regenerate the per-repeat CSV and the paired burst-minus-spread CSV for each archive.
+Download the two Modal trace archives from the [v1.1.0 release](https://github.com/wsong214/inference-labs/releases/tag/llm-serving/v1.1.0) and extract them to separate directories. Both contain a `burst/` run folder. With the CPU requirements installed, regenerate the per-repeat CSV and the paired burst-minus-spread CSV for each archive.
 
 ```bash
 unzip modal-burst-1024-traces.zip -d reproduced/modal-1024

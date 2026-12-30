@@ -8,7 +8,7 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[KV Cache](kv-cache/README.md)** (`kv-cache`) compares eviction and INT8 KV storage at the same memory budget on Qwen2.5-0.5B-Instruct. Run Colab, local, or Modal commands from `kv-cache`.
 
-**[LLM Serving](llm-serving/README.md)** (`llm-serving`) measures noisy-neighbor tail latency with vLLM on a Colab or local T4. Reproduction still uses the zip assets on the original [llm-serving-lab releases](https://github.com/wsong214/llm-serving-lab/releases). Run commands from `llm-serving`.
+**[LLM Serving](llm-serving/README.md)** (`llm-serving`) measures noisy-neighbor tail latency with vLLM on a Colab or local T4. Reproduction uses the zip assets on the [LLM Serving releases](https://github.com/wsong214/inference-labs/releases). Run commands from `llm-serving`.
 
 **[Quantization](quantization/README.md)** (`quantization`) asks which layers cause the quality drop after 4-bit quantization and whether keeping about 10% of weights in the original precision buys that quality back. Run Colab, local, or Modal commands from `quantization`.
 
