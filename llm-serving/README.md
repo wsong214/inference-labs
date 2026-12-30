@@ -1,6 +1,6 @@
 # LLM Serving: Noisy Neighbor and Tail Latency
 
-Run the commands in this README from `labs/llm-serving`.
+Run the commands in this README from `llm-serving`.
 
 When 10% of requests bring a 4,096-token prompt, how much slower do the short requests get? I set up this lab to check whether a long prefill interrupts a short request that is already decoding, and whether chunked prefill recovers the short-request tail at a cost in output throughput.
 

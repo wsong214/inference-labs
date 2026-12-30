@@ -1,6 +1,6 @@
 # Speculative Decoding
 
-Run the commands in this README from `labs/speculative-decoding`.
+Run the commands in this README from `speculative-decoding`.
 
 This is a semester experiment from a course on inference. I wanted to see, with two small public models, when a draft model actually makes greedy decoding faster, and when rejected draft tokens make it slower than running the target alone.
 

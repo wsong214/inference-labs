@@ -16,21 +16,21 @@ huggingface/
 hf_cache/
 
 # KV Cache
-labs/kv-cache/runs/
+kv-cache/runs/
 
 # LLM Serving
-labs/llm-serving/runs/
-labs/llm-serving/llm-serving-lab-colab/
-labs/llm-serving/llm-serving-lab-colab.zip
-labs/llm-serving/llm-serving-lab-analysis-and-sweeps.zip
-labs/llm-serving/modal-burst-results*.zip
+llm-serving/runs/
+llm-serving/llm-serving-lab-colab/
+llm-serving/llm-serving-lab-colab.zip
+llm-serving/llm-serving-lab-analysis-and-sweeps.zip
+llm-serving/modal-burst-results*.zip
 llm-serving-lab-colab/
 llm-serving-lab-colab.zip
 llm-serving-lab-analysis-and-sweeps.zip
 modal-burst-results*.zip
 
 # Quantization
-labs/quantization/results/run.log
-labs/quantization/results/modal-t4/
-labs/quantization/experiments/**/run.log
+quantization/results/run.log
+quantization/results/modal-t4/
+quantization/experiments/**/run.log
 results/modal-t4/
