@@ -20,7 +20,7 @@ from quantlab.experiment import _write_csv, write_unmeasured
 from quantlab.load import MODEL_REVISIONS, packed_checkpoint_ids, revision_for
 from quantlab.quant import QuantLinear, apply_weight_only_quant, dequantize_weight_int4, quantize_weight_int4
 from quantlab.rescue import rescue_names
-from quantlab.sandbox import isolation_available
+from quantlab.sandbox import isolation_available, run_constrained_python
 
 
 class TinyBlock(nn.Module):
@@ -145,8 +145,6 @@ def test_placeholder_csv_uses_lf(tmp_path):
 
 
 def test_code_eval_runs_in_sandbox():
-    if not isolation_available():
-        raise AssertionError("constrained code eval needs user, mount, and network namespaces")
     ok, detail = _safe_exec_check("def add(a, b):\n    return a + b\n", "assert add(2, 3) == 5\n")
     assert ok, detail
     ok, detail = _safe_exec_check(
@@ -163,6 +161,18 @@ def test_code_eval_runs_in_sandbox():
     )
     assert not ok
     ok, detail = _safe_exec_check("def hang():\n    while True:\n        pass\n", "hang()\n", timeout_s=2.0)
+    assert not ok
+
+
+def test_portable_sandbox_blocks_network_and_host_files(monkeypatch):
+    monkeypatch.setattr("quantlab.sandbox.isolation_available", lambda: False)
+    ok, detail = run_constrained_python("print(2 + 2)\n")
+    assert ok, detail
+    ok, detail = run_constrained_python("print(open('/etc/passwd').read())\n")
+    assert not ok
+    ok, detail = run_constrained_python(
+        "import socket\nsocket.create_connection(('1.1.1.1', 53), 1)\n"
+    )
     assert not ok
 
 
