@@ -45,6 +45,8 @@ class LabCache(Cache):
         self.window = self.capacity - self.sinks
         self.quantized = strategy == "compression"
         self.evicts = strategy == "eviction"
+        # Lab 2 decode kernels set this to skip the FP16 rewrite. Default stays off.
+        self.return_int8 = False
         self.seen = 0
         self.positions = torch.arange(layout.total_tokens, device=device)
         shape = (2, layout.layers, 1, layout.heads, self.capacity, layout.head_dim)
@@ -151,7 +153,20 @@ class LabCache(Cache):
                 scale_buffer[..., dst, :] = scales[..., src, :]
         used = buffer[..., :self.length, :]
         if self.quantized:
+            if self.return_int8:
+                return used
             return used.to(torch.float16) * scale_buffer[..., :self.length, :]
         if self.wrap_chunk:
             return attention_states
         return used
+
+    def int8_views(self, layer_idx):
+        """Visible INT8 K/V and FP16 scales for one layer. Does not dequantize."""
+        if not self.quantized:
+            raise RuntimeError("int8_views requires the compression strategy")
+        length = self.length if hasattr(self, "length") else self.get_seq_length()
+        keys = self.data[0, layer_idx, 0, :, :length, :]
+        values = self.data[1, layer_idx, 0, :, :length, :]
+        key_scales = self.scales[0, layer_idx, 0, :, :length, 0]
+        value_scales = self.scales[1, layer_idx, 0, :, :length, 0]
+        return keys, values, key_scales, value_scales
