@@ -1,0 +1,19 @@
+{
+  "dataset": "allenai/ultrafeedback_binarized_cleaned",
+  "revision": "f304ce59671d155273c861746581faa354d8a9af",
+  "requested": 2000,
+  "kept_pool": 51311,
+  "sampled": 2000,
+  "drop": {
+    "score_tie": 3808,
+    "empty_or_identical": 416,
+    "length": 5294
+  },
+  "pairwise": 40,
+  "max_length": 1024,
+  "max_prompt_length": 512,
+  "seed": 42,
+  "mean_prompt_tokens": 120.1885,
+  "mean_chosen_tokens": 387.463,
+  "mean_rejected_tokens": 315.583
+}

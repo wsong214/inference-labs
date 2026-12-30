@@ -1,0 +1,8 @@
+-r requirements.txt
+torch
+trl
+peft
+accelerate
+sentencepiece
+protobuf
+vllm==0.11.2
