@@ -64,10 +64,17 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     client = MockChatClient() if args.mock else OpenAIChatClient(args.base_url, args.model)
     extra_budget = args.extra_token_budget or None
+    if "react_extra" in policies and not extra_budget:
+        raise SystemExit(
+            "react_extra requires --extra-token-budget from the pilot "
+            "(verifier mean tokens, matched to ReAct)."
+        )
 
     all_rows = {}
+    policy_wall = {}
     started = time.perf_counter()
     for policy in policies:
+        policy_started = time.perf_counter()
         rows = evaluate_policy(
             policy,
             tasks,
@@ -77,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             extra_token_budget=extra_budget,
             injection=args.injection,
         )
+        policy_wall[policy] = time.perf_counter() - policy_started
         all_rows[policy] = rows
         write_jsonl(out / f"traces_{policy}.jsonl", rows)
     wall = time.perf_counter() - started
@@ -91,12 +99,14 @@ def main(argv: list[str] | None = None) -> int:
         "injection": args.injection,
         "concurrency": args.concurrency,
         "wall_s": wall,
+        "extra_token_budget": extra_budget,
         "planned_mde_q25": planned_mde(len(tasks) if not args.pilot else N_PILOT),
         "policies": {},
         "paired": {},
     }
     for policy, rows in all_rows.items():
-        summary["policies"][policy] = summarize_policy(rows, wall_s=wall)
+        summary["policies"][policy] = summarize_policy(rows, wall_s=policy_wall[policy])
+        summary["policies"][policy]["wall_s"] = policy_wall[policy]
         if args.injection:
             summary["policies"][policy]["recovery_rate"] = recovery_rate(rows)
     if "react" in all_rows and "verifier_retry" in all_rows:
@@ -179,6 +189,29 @@ def pilot_tasks(tasks: list[dict]) -> list[dict]:
     extras = [by_cat[cat][3] for cat in list(by_cat)[:3]]
     chosen.extend(extras)
     return chosen[:N_PILOT]
+
+
+def extra_budget_from_pilot(summary: dict) -> int:
+    """Match ReAct+extra to the pilot verifier+retry mean token count."""
+    import math
+
+    policies = summary.get("policies") or {}
+    if "react" not in policies or "verifier_retry" not in policies:
+        raise ValueError("pilot summary must include react and verifier_retry")
+    verifier_mean = float(policies["verifier_retry"]["mean_tokens"])
+    react_mean = float(policies["react"]["mean_tokens"])
+    extra = verifier_mean - react_mean
+    budget = math.ceil(verifier_mean)
+    if budget < 1:
+        raise ValueError("pilot verifier mean tokens must be positive")
+    summary.setdefault("compute_match", {})
+    summary["compute_match"] = {
+        "react_mean_tokens": react_mean,
+        "verifier_mean_tokens": verifier_mean,
+        "verifier_minus_react_mean_tokens": extra,
+        "extra_token_budget": budget,
+    }
+    return budget
 
 
 def injection_tasks(tasks: list[dict]) -> list[dict]:

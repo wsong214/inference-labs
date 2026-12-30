@@ -66,7 +66,7 @@ TOOL_SCHEMAS = [
             "description": (
                 "Run constrained Python in an isolated process. Assign the answer to RESULT. "
                 "Allowed modules: math, statistics, json, collections, itertools, functools, "
-                "decimal, fractions, datetime, re, operator, heapq, bisect, string, typing."
+                "decimal, fractions, datetime, re, heapq, bisect, typing."
             ),
             "parameters": {
                 "type": "object",
@@ -127,8 +127,7 @@ class ToolRuntime:
         if not query:
             return {"ok": False, "error": "query is required"}
         if self.injection.timeout:
-            time.sleep(0.05)
-            return {"ok": False, "error": "timeout"}
+            return {"ok": False, "error": "timeout", "timeout_kind": "simulated"}
         if self.injection.empty_search:
             return {"ok": True, "chunks": [], "note": "no documents matched"}
         chunks = retrieve(self.world, query, k=k, add_contradiction=self.injection.contradictory_doc)
@@ -152,7 +151,13 @@ class ToolRuntime:
 
     def _python(self, arguments: dict) -> dict:
         if self.injection.timeout:
-            return {"ok": False, "error": "timeout"}
+            result = run_python("while True:\n    pass", timeout=0.4)
+            result["timeout_kind"] = "python_wall"
+            if result.get("ok"):
+                return {"ok": False, "error": "timeout", "timeout_kind": "python_wall"}
+            if "timeout" not in str(result.get("error", "")).lower():
+                result["error"] = "timeout"
+            return result
         return run_python(str(arguments.get("code", "")))
 
 
@@ -227,15 +232,25 @@ def execute_sql(world: World, query: str) -> dict:
     if _SQL_FORBIDDEN.search(stripped):
         return {"ok": False, "error": "query contains a forbidden keyword"}
     conn = world.connect()
+    deadline = time.monotonic() + SQL_TIMEOUT_SECONDS
+
+    def _interrupt_if_late() -> int:
+        return 1 if time.monotonic() > deadline else 0
+
     try:
         conn.execute(f"PRAGMA busy_timeout = {int(SQL_TIMEOUT_SECONDS * 1000)}")
+        conn.set_progress_handler(_interrupt_if_late, 1000)
         cursor = conn.execute(stripped)
         columns = [col[0] for col in cursor.description] if cursor.description else []
         rows = [list(row) for row in cursor.fetchmany(50)]
         return {"ok": True, "columns": columns, "rows": rows, "row_count": len(rows)}
     except sqlite3.Error as error:
+        message = str(error).lower()
+        if "interrupt" in message or time.monotonic() > deadline:
+            return {"ok": False, "error": "timeout"}
         return {"ok": False, "error": str(error)}
     finally:
+        conn.set_progress_handler(None, 0)
         conn.close()
 
 

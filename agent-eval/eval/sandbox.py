@@ -2,15 +2,15 @@
 
 The proposal allowed an in-process interpreter. That is not isolation: a snippet
 can walk frames, import os, or open sockets. This tool runs a fresh interpreter
-in a user+network namespace when the kernel allows it, with CPU, memory, file,
-and wall-clock limits, a private temp directory, and an AST allowlist.
+with a restricted AST and builtins, CPU/memory/file/wall-clock limits, and a
+private temp directory. A user+network namespace is added when the kernel
+allows `unshare`; the restricted interpreter still runs when it does not.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import resource
 import shutil
 import signal
 import subprocess
@@ -33,6 +33,7 @@ def isolation_capabilities() -> dict[str, bool]:
         "unshare_user_net": _unshare_works(),
         "rlimits": True,
         "subprocess": True,
+        "restricted_interpreter": True,
     }
 
 
@@ -51,7 +52,14 @@ def run_python(code: str, timeout: float | None = None) -> dict:
 
 
 def _run_isolated(code: str, workdir: str, wall: float) -> dict:
-    payload = json.dumps({"code": code, "workdir": workdir})
+    payload = json.dumps(
+        {
+            "code": code,
+            "workdir": workdir,
+            "cpu_seconds": PYTHON_CPU_SECONDS,
+            "memory_bytes": PYTHON_MEMORY_BYTES,
+        }
+    )
     command = _command()
     env = {
         "PATH": "/usr/bin:/bin",
@@ -70,7 +78,6 @@ def _run_isolated(code: str, workdir: str, wall: float) -> dict:
             timeout=wall,
             cwd=workdir,
             env=env,
-            preexec_fn=_limit_child,
             start_new_session=True,
         )
     except subprocess.TimeoutExpired as error:
@@ -94,8 +101,12 @@ def _run_isolated(code: str, workdir: str, wall: float) -> dict:
             "stdout": stdout[:1000],
             "isolated": True,
         }
+    if result.get("error", "").startswith("required rlimit failed"):
+        result["ok"] = False
     result["isolated"] = True
-    result["isolation"] = "unshare-user-net" if command[0] == "unshare" else "subprocess-rlimit"
+    result["isolation"] = "unshare-user-net" if command[0] == "unshare" else "restricted-interpreter"
+    if result.get("rlimit_notes"):
+        result["rlimit_notes"] = result["rlimit_notes"]
     return result
 
 
@@ -117,17 +128,6 @@ def _unshare_works() -> bool:
         return completed.returncode == 0
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
         return False
-
-
-def _limit_child() -> None:
-    cpu = PYTHON_CPU_SECONDS
-    mem = PYTHON_MEMORY_BYTES
-    resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu + 1))
-    resource.setrlimit(resource.RLIMIT_AS, (mem, mem))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (1024 * 1024, 1024 * 1024))
-    resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
-    resource.setrlimit(resource.RLIMIT_NPROC, (32, 32))
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
 def _kill_group(error: subprocess.TimeoutExpired) -> None:

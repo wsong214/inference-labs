@@ -137,15 +137,21 @@ def _answer_ok(gold: dict, parsed: dict, world: World) -> bool:
         if pred_num is None or exp_num is None:
             return _normalize(predicted) == _normalize(expected)
         return numbers_equal(pred_num, exp_num)
-    return _normalize(expected) in _normalize(predicted) or _normalize(predicted) == _normalize(
-        expected
-    )
+    return _text_equal(predicted, expected, gold)
+
+
+def _text_equal(predicted: str, expected: str, gold: dict) -> bool:
+    pred = _normalize(predicted)
+    allowed = {_normalize(expected)}
+    for alias in gold.get("aliases") or []:
+        allowed.add(_normalize(str(alias)))
+    return pred in allowed
 
 
 def _scalar_match(predicted: str, expected: str) -> bool:
     if _looks_number(expected) and _first_number(predicted) is not None:
         return numbers_equal(_first_number(predicted), float(expected))
-    return _normalize(expected) in _normalize(predicted) or cells_equal(predicted, expected)
+    return cells_equal(predicted, expected) or _normalize(predicted) == _normalize(expected)
 
 
 def _citations_ok(gold: dict, parsed: dict) -> bool:

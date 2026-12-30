@@ -14,6 +14,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
 
+**[Lab 4 Agent Eval](agent-eval/README.md)** (`agent-eval`) measures whether verifier-plus-retry beats a compute-matched tool agent on a frozen 168-task suite. CPU tests run from `agent-eval`; GPU eval is a Modal L4 job.
+
 ## Tests
 
 From each project directory:
@@ -34,6 +36,10 @@ pytest -q lab/tests
 cd ../speculative-decoding
 python -m pip install -r requirements.txt
 python -m unittest tests.test_offline
+
+cd ../agent-eval
+python -m pip install -r requirements.txt
+PYTHONPATH=. python -m pytest -q
 ```
 
 ## License

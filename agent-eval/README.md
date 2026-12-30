@@ -19,9 +19,11 @@ This directory is self-contained. Run commands from `agent-eval`.
 | Output cap | 512 new tokens per call (raised from 192) |
 | GPU | one L4, `cpu=4`, `memory=32768` |
 | Prefix cache | on |
-| Planning concurrency | 8, fallback 4 |
+| Planning concurrency | 8, fallback 4 if the boot log `Maximum concurrency` is below 8 |
 
-The Python tool does **not** run in-process. Each call starts a fresh interpreter, applies CPU/memory/file limits, uses a private temp directory, and enters a user+network namespace when the kernel allows `unshare --user --net`.
+The 8192 / 512 caps stay only when the boot log shows `Maximum concurrency` of at least 8. Otherwise the runner drops to concurrency 4.
+
+The Python tool does **not** run in-process. Each call starts a fresh restricted interpreter, applies CPU/memory/file limits, uses a private temp directory, and enters a user+network namespace when the kernel allows `unshare --user --net`. If `unshare` is unavailable, the restricted interpreter still runs.
 
 ## Suite
 
@@ -47,6 +49,8 @@ python -m pip install -r requirements.txt
 PYTHONPATH=. python -m pytest -q
 ```
 
+CI runs the same suite from `.github/workflows/lab4-tests.yml`.
+
 Rebuild the frozen suite:
 
 ```sh
@@ -65,7 +69,7 @@ PYTHONPATH=. python -m eval.run --policy react --limit 20 --base-url http://127.
 
 ## Modal
 
-Requires `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, or `~/.modal.toml`.
+Requires `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, or `~/.modal.toml`. The function attaches the Modal secret `huggingface-secret`. `--phase all` measures the pilot, sets `react_extra` to the verifier mean token budget, then runs the main grid. `--phase main` refuses to start without `--extra-token-budget`.
 
 ```sh
 python -m pip install modal

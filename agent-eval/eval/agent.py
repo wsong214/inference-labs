@@ -208,9 +208,8 @@ def _assistant_tool_message(turn: ModelTurn) -> dict:
 def _parse_accept(text: str) -> bool:
     try:
         payload = json.loads(text)
-        return bool(payload.get("accept"))
     except json.JSONDecodeError:
-        lowered = (text or "").lower()
-        if "accept" in lowered and "false" not in lowered and "reject" not in lowered:
-            return True
         return False
+    if not isinstance(payload, dict):
+        return False
+    return payload.get("accept") is True

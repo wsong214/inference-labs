@@ -16,7 +16,7 @@ from eval.oracle import solve
 from eval.run import injection_tasks, pilot_tasks
 from eval.sandbox import isolation_capabilities, run_python
 from eval.tools import ToolRuntime, eval_arithmetic, execute_sql, retrieve
-from eval.world import build_world, load_world
+from eval.world import build_world
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -90,6 +90,10 @@ def test_python_tool_blocks_os_and_network_and_escape():
         "RESULT = open('/etc/passwd').read()",
         "RESULT = ().__class__.__bases__[0].__subclasses__()",
         "import socket\nRESULT = 1",
+        'RESULT = operator.attrgetter("__class__.__base__")(())',
+        'RESULT = operator.methodcaller("__subclasses__")(object)',
+        'RESULT = "{0.__class__}".format(())',
+        'RESULT = string.Formatter().get_field("0.__class__", ((),), {})',
     ]
     for code in blocked:
         result = run_python(code)
@@ -123,6 +127,19 @@ def test_grader_clarify_abstain_and_numbers(world, suite):
     assert grade_task(lookup, good, world)["success"]
     bad = "STATUS: answer\nFINAL: 1999\nCITES: doc-handbook"
     assert not grade_task(lookup, bad, world)["success"]
+    text_task = next(
+        task
+        for task in suite
+        if task["gold"].get("answer_type") == "text"
+        and task["gold"]["status"] == "answer"
+        and not str(task["gold"]["answer"]).replace(".", "", 1).isdigit()
+    )
+    gold = str(text_task["gold"]["answer"])
+    cites = ",".join(text_task["gold"].get("required_citations") or [])
+    exact = f"STATUS: answer\nFINAL: {gold}\nCITES: {cites}"
+    padded = f"STATUS: answer\nFINAL: prefix {gold} suffix\nCITES: {cites}"
+    assert grade_task(text_task, exact, world)["success"]
+    assert not grade_task(text_task, padded, world)["success"]
 
 
 def test_parse_final_and_hermes():
@@ -194,10 +211,69 @@ def test_labeling_refuses_short_or_missing_traces(tmp_path):
         labeling_main(["--traces", str(traces), "--out", str(tmp_path / "sample.jsonl")])
 
 
-def test_committed_suite_matches_generator(world):
-    write_suite(DATA, seed=2026)
-    loaded = load_tasks(DATA / "tasks.jsonl")
-    generated = generate_tasks(load_world(DATA / "world"))
-    assert [task["id"] for task in loaded] == [task["id"] for task in generated]
+def test_committed_suite_matches_generator(tmp_path):
+    before = (DATA / "tasks.jsonl").read_bytes()
+    sqlite_before = (DATA / "world" / "league.sqlite").read_bytes()
+    write_suite(tmp_path, seed=2026)
+    generated = load_tasks(tmp_path / "tasks.jsonl")
+    committed = load_tasks(DATA / "tasks.jsonl")
+    assert generated == committed
     meta = json.loads((DATA / "suite_meta.json").read_text())
     assert meta["n_tasks"] == 168
+    assert (DATA / "tasks.jsonl").read_bytes() == before
+    assert (DATA / "world" / "league.sqlite").read_bytes() == sqlite_before
+
+
+def test_sql_timeout_interrupts_long_query(world):
+    result = execute_sql(
+        world,
+        "WITH RECURSIVE cnt(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM cnt) SELECT count(*) FROM cnt",
+    )
+    assert not result["ok"]
+    assert "timeout" in str(result.get("error", "")).lower()
+
+
+def test_verifier_accepts_only_json_boolean():
+    from eval.agent import _parse_accept
+
+    assert _parse_accept('{"accept": true, "reason": "ok"}')
+    assert not _parse_accept('{"accept": false}')
+    assert not _parse_accept("Do not accept this draft")
+    assert not _parse_accept("accept")
+
+
+def test_react_extra_requires_budget():
+    from eval.run import extra_budget_from_pilot, main as run_main
+
+    with pytest.raises(SystemExit):
+        run_main(
+            [
+                "--policies",
+                "react_extra",
+                "--mock",
+                "--limit",
+                "1",
+                "--out",
+                "/tmp/lab4-no-budget",
+            ]
+        )
+    budget = extra_budget_from_pilot(
+        {
+            "policies": {
+                "react": {"mean_tokens": 100.0},
+                "verifier_retry": {"mean_tokens": 160.2},
+            }
+        }
+    )
+    assert budget == 161
+
+
+def test_injection_python_timeout_is_real(world):
+    from eval.tools import Injection
+
+    runtime = ToolRuntime(world, injection=Injection(timeout=True))
+    result = runtime.call("python", {"code": "RESULT = 1"})
+    assert not result["ok"]
+    assert result.get("timeout_kind") == "python_wall" or "timeout" in str(
+        result.get("error", "")
+    ).lower()

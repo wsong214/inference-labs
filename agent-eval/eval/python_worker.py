@@ -22,10 +22,8 @@ ALLOWED_MODULES = {
     "fractions",
     "datetime",
     "re",
-    "operator",
     "heapq",
     "bisect",
-    "string",
     "typing",
 }
 
@@ -68,6 +66,15 @@ FORBIDDEN_NAMES = {
     "property",
     "super",
     "type",
+    "format",
+}
+
+FORBIDDEN_ATTRS = {
+    "format",
+    "format_map",
+    "attrgetter",
+    "methodcaller",
+    "getitem",
 }
 
 
@@ -79,8 +86,8 @@ class Guard(ast.NodeVisitor):
         raise ValueError("imports are provided by the sandbox; do not import")
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        if node.attr.startswith("_"):
-            raise ValueError("private attributes are blocked")
+        if node.attr.startswith("_") or node.attr in FORBIDDEN_ATTRS:
+            raise ValueError("private or reflective attributes are blocked")
         self.generic_visit(node)
 
     def visit_Name(self, node: ast.Name) -> None:
@@ -90,7 +97,18 @@ class Guard(ast.NodeVisitor):
     def visit_Call(self, node: ast.Call) -> None:
         if isinstance(node.func, ast.Name) and node.func.id in FORBIDDEN_NAMES:
             raise ValueError(f"call to {node.func.id!r} is blocked")
+        if isinstance(node.func, ast.Attribute) and (
+            node.func.attr.startswith("_") or node.func.attr in FORBIDDEN_ATTRS
+        ):
+            raise ValueError("reflective calls are blocked")
         self.generic_visit(node)
+
+    def visit_JoinedStr(self, node: ast.JoinedStr) -> None:
+        # f-strings can walk attributes through the format machinery.
+        raise ValueError("f-strings are blocked")
+
+    def visit_FormattedValue(self, node: ast.FormattedValue) -> None:
+        raise ValueError("formatted values are blocked")
 
     def generic_visit(self, node: ast.AST) -> None:
         if isinstance(node, FORBIDDEN_NODES) and not isinstance(
@@ -107,13 +125,72 @@ def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
     return __import__(name, globals, locals, fromlist, level)
 
 
+def apply_limits(cpu_seconds: int, memory_bytes: int) -> dict:
+    """Set required rlimits. Fail closed except for the documented macOS AS gap."""
+    import resource
+
+    notes = []
+    required = [
+        (resource.RLIMIT_CPU, cpu_seconds, cpu_seconds + 1, "CPU"),
+        (resource.RLIMIT_FSIZE, 1024 * 1024, 1024 * 1024, "FSIZE"),
+        (resource.RLIMIT_NOFILE, 32, 32, "NOFILE"),
+        (resource.RLIMIT_CORE, 0, 0, "CORE"),
+    ]
+    if hasattr(resource, "RLIMIT_NPROC"):
+        required.append((resource.RLIMIT_NPROC, 32, 32, "NPROC"))
+    for which, soft, hard, name in required:
+        _set_required(resource, which, soft, hard, name)
+
+    if hasattr(resource, "RLIMIT_AS"):
+        try:
+            _set_required(
+                resource,
+                resource.RLIMIT_AS,
+                memory_bytes,
+                memory_bytes,
+                "AS",
+            )
+        except (ValueError, OSError, resource.error) as error:
+            if sys.platform == "darwin":
+                notes.append(f"macOS RLIMIT_AS unavailable: {error}")
+            else:
+                raise
+    return {"rlimit_notes": notes}
+
+
+def _set_required(resource, which: int, soft: int, hard: int, name: str) -> None:
+    current_soft, current_hard = resource.getrlimit(which)
+    if current_hard != resource.RLIM_INFINITY:
+        hard = min(hard, current_hard)
+        soft = min(soft, hard)
+    resource.setrlimit(which, (soft, hard))
+    got_soft, got_hard = resource.getrlimit(which)
+    if got_soft > soft or (got_hard != resource.RLIM_INFINITY and got_hard > hard):
+        raise RuntimeError(f"required rlimit {name} was not applied")
+
+
 def main() -> int:
     payload = json.loads(sys.stdin.read())
     source = payload["code"]
     workdir = payload["workdir"]
+    cpu_seconds = int(payload.get("cpu_seconds") or 2)
+    memory_bytes = int(payload.get("memory_bytes") or (1024 * 1024 * 1024))
     os.chdir(workdir)
     os.environ.clear()
     os.environ["PYTHONSAFEPATH"] = "1"
+
+    try:
+        limit_info = apply_limits(cpu_seconds, memory_bytes)
+    except Exception as error:
+        json.dump(
+            {
+                "ok": False,
+                "error": f"required rlimit failed: {error}",
+                "stdout": "",
+            },
+            sys.stdout,
+        )
+        return 0
 
     try:
         tree = ast.parse(source, mode="exec")
@@ -171,15 +248,15 @@ def main() -> int:
         result = env.get("RESULT", None)
         out = stdout.getvalue()
         err = stderr.getvalue()
-        json.dump(
-            {
-                "ok": True,
-                "result": result if _jsonable(result) else repr(result),
-                "stdout": out[-8000:],
-                "stderr": err[-2000:],
-            },
-            sys.stdout,
-        )
+        payload_out = {
+            "ok": True,
+            "result": result if _jsonable(result) else repr(result),
+            "stdout": out[-8000:],
+            "stderr": err[-2000:],
+        }
+        if limit_info["rlimit_notes"]:
+            payload_out["rlimit_notes"] = limit_info["rlimit_notes"]
+        json.dump(payload_out, sys.stdout)
     except Exception as error:
         json.dump(
             {
