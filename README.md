@@ -6,20 +6,20 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 ## Projects
 
-**[KV Cache](labs/kv-cache/README.md)** (`labs/kv-cache`) compares eviction and INT8 KV storage at the same memory budget on Qwen2.5-0.5B-Instruct. Run Colab, local, or Modal commands from `labs/kv-cache`.
+**[KV Cache](kv-cache/README.md)** (`kv-cache`) compares eviction and INT8 KV storage at the same memory budget on Qwen2.5-0.5B-Instruct. Run Colab, local, or Modal commands from `kv-cache`.
 
-**[LLM Serving](labs/llm-serving/README.md)** (`labs/llm-serving`) measures noisy-neighbor tail latency with vLLM on a Colab or local T4. Reproduction still uses the zip assets on the original [llm-serving-lab releases](https://github.com/wsong214/llm-serving-lab/releases). Run commands from `labs/llm-serving`.
+**[LLM Serving](llm-serving/README.md)** (`llm-serving`) measures noisy-neighbor tail latency with vLLM on a Colab or local T4. Reproduction uses the zip assets on the [LLM Serving releases](https://github.com/wsong214/inference-labs/releases). Run commands from `llm-serving`.
 
-**[Quantization](labs/quantization/README.md)** (`labs/quantization`) asks which layers cause the quality drop after 4-bit quantization and whether keeping about 10% of weights in the original precision buys that quality back. Run Colab, local, or Modal commands from `labs/quantization`.
+**[Quantization](quantization/README.md)** (`quantization`) asks which layers cause the quality drop after 4-bit quantization and whether keeping about 10% of weights in the original precision buys that quality back. Run Colab, local, or Modal commands from `quantization`.
 
-**[Speculative Decoding](labs/speculative-decoding/README.md)** (`labs/speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `labs/speculative-decoding`.
+**[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
 
 ## Tests
 
 From each project directory:
 
 ```sh
-cd labs/kv-cache
+cd kv-cache
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 
