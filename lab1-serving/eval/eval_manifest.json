@@ -1,0 +1,18 @@
+{
+  "seed": 2026,
+  "gsm8k": {
+    "dataset": "openai/gsm8k",
+    "config": "main",
+    "split": "test",
+    "n": 500,
+    "file": "gsm8k_500.jsonl"
+  },
+  "mmlu": {
+    "dataset": "cais/mmlu",
+    "config": "all",
+    "split": "test",
+    "n": 1000,
+    "stratified_subjects": 57,
+    "file": "mmlu_1000.jsonl"
+  }
+}
