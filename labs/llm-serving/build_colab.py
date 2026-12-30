@@ -32,7 +32,7 @@ def build():
                       "source": text.splitlines(True), "execution_count": None, "outputs": []})
 
     markdown("""
-# LLM Serving Lab: Noisy Neighbor and Tail Latency
+# LLM Serving: Noisy Neighbor and Tail Latency
 
 How does adding a small number of long prompts affect short requests, and when does a smaller prefill budget help? I use the original T4 run to examine those questions from the raw traces. The follow-up experiments test whether the result holds across arrival rates and intermediate token budgets.
 

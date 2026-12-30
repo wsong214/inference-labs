@@ -1,0 +1,81 @@
+name: CPU tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  kv-cache:
+    name: KV Cache
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/kv-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.51.3 matplotlib==3.10.3
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  llm-serving:
+    name: LLM Serving
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/llm-serving
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+
+  quantization:
+    name: Quantization
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/quantization
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt pytest
+      - name: Run unit tests
+        run: pytest -q lab/tests
+
+  speculative-decoding:
+    name: Speculative Decoding
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/speculative-decoding
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest tests.test_offline

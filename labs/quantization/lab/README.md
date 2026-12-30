@@ -6,7 +6,7 @@ This folder holds the pieces a visitor does not need first:
 - `tests/` — unit tests
 - `requirements-gpu.txt` — optional GPU extras
 
-Public run commands stay at the repo root:
+Public run commands stay in this project directory:
 
 ```bash
 python scripts/run_lab.py --device auto

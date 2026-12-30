@@ -1,0 +1,36 @@
+# Python / Colab
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.cache/
+.DS_Store
+*.log
+
+# Shared experiment outputs
+runs/
+huggingface/
+hf_cache/
+
+# KV Cache
+labs/kv-cache/runs/
+
+# LLM Serving
+labs/llm-serving/runs/
+labs/llm-serving/llm-serving-lab-colab/
+labs/llm-serving/llm-serving-lab-colab.zip
+labs/llm-serving/llm-serving-lab-analysis-and-sweeps.zip
+labs/llm-serving/modal-burst-results*.zip
+llm-serving-lab-colab/
+llm-serving-lab-colab.zip
+llm-serving-lab-analysis-and-sweeps.zip
+modal-burst-results*.zip
+
+# Quantization
+labs/quantization/results/run.log
+labs/quantization/results/modal-t4/
+labs/quantization/experiments/**/run.log
+results/modal-t4/

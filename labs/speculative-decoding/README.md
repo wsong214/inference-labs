@@ -1,8 +1,10 @@
-# Speculative decoding latency lab
+# Speculative Decoding
+
+Run the commands in this README from `labs/speculative-decoding`.
 
 This is a semester experiment from a course on inference. I wanted to see, with two small public models, when a draft model actually makes greedy decoding faster, and when rejected draft tokens make it slower than running the target alone.
 
-GPU numbers are not measured yet. No GPU run has finished, so the tables in the writeup are blank on purpose.
+The Modal Tesla T4 rerun finished. On decode tokens/sec, speculation helped only factual drafts 4 and 8. Mean total time was slower for speculation in every group and draft length. See [results/STATUS.md](results/STATUS.md), [results/summary.csv](results/summary.csv), and [writeup/lab_writeup.md](writeup/lab_writeup.md).
 
 ## Question
 
@@ -44,7 +46,7 @@ If you already have a token, `modal token set --token-id ... --token-secret ...`
 
 The Modal function attaches the Modal secret `huggingface-secret`. The code reads the first match among `HF_TOKEN`, `HUGGING_FACE_HUB_TOKEN`, and `HUGGINGFACE_TOKEN`, then copies that value into `HF_TOKEN` for Hugging Face downloads. It never prints the token.
 
-Exact command, from the repo root:
+Exact command, from this directory:
 
 ```bash
 modal run modal_lab.py
@@ -71,7 +73,7 @@ That script fills the writeup only from `results/raw_runs.csv`. If the CSV is mi
 3. Runtime -> Change runtime type -> T4 GPU.
 4. Run all.
 
-From a GPU machine with this repo as the working directory:
+From a GPU machine with this directory as the working directory:
 
 ```bash
 pip install -r requirements.txt
@@ -124,4 +126,4 @@ One GPU, no UI, no training of a draft model, and no custom kernels. Llama and o
 
 ## Lab writeup
 
-`writeup/lab_writeup.md` is the short report. Result cells stay empty until a GPU run finishes.
+`writeup/lab_writeup.md` is the short report. Its tables are filled from the Modal Tesla T4 rerun.

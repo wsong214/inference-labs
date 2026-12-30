@@ -1,4 +1,6 @@
-# KV Cache Lab: Eviction vs Compression at the Same Memory Budget
+# KV Cache: Eviction vs Compression at the Same Memory Budget
+
+Run the commands in this README from `labs/kv-cache`.
 
 I used a question from my transformer coursework to design a small inference lab. Given the same space for key and value tensors, does it help more to keep recent tokens at full precision or to keep the whole prompt at lower precision?
 
@@ -48,7 +50,7 @@ Compression uses symmetric per-vector rounding to the range −127 through 127 a
 
 ## Run the lab
 
-Open [KV_Cache_Lab.ipynb](KV_Cache_Lab.ipynb) in Colab, select a GPU runtime, and run the cells in order. If prompted for source files, upload [kv-cache-lab.zip](kv-cache-lab.zip) from the project root. The default notebook run uses 24 base prompts at three positions and all three cache strategies, then runs six paired timing repeats. Set `SMOKE = True` for a short setup check or enable `RUN_PILOT` to reproduce the original experiment.
+Open [KV_Cache_Lab.ipynb](KV_Cache_Lab.ipynb) in Colab, select a GPU runtime, and run the cells in order. The setup cell clones [inference-labs](https://github.com/wsong214/inference-labs) and uses the files in `labs/kv-cache`. If prompted for source files, upload [kv-cache-lab.zip](kv-cache-lab.zip) from this directory. The default notebook run uses 24 base prompts at three positions and all three cache strategies, then runs six paired timing repeats. Set `SMOKE = True` for a short setup check or enable `RUN_PILOT` to reproduce the original experiment.
 
 The position sweep keeps the question, passphrase, and filler fixed within each base prompt. It moves the record just outside the recent window, just far enough inside to stay visible through decode, and near the question. The same run measures greedy recall and canonical answer loss using a teacher-forced answer from the same cached prompt. Timing uses a shared continuation and fresh prefill for every repeat. The synchronized timed region covers decode after warmup. The notebook exports raw CSVs, paired summaries, figures, and run settings.
 
@@ -61,7 +63,7 @@ python followup.py timing --repeats 6 --out runs/followup
 
 ### Run the follow-up on Modal
 
-Install the Modal CLI and authenticate with your Modal account, then launch the T4 job from the project directory.
+Install the Modal CLI and authenticate with your Modal account, then launch the T4 job from this directory.
 
 ```sh
 python -m pip install modal==1.7.1

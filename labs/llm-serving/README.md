@@ -1,4 +1,6 @@
-# LLM Serving Lab: Noisy Neighbor and Tail Latency
+# LLM Serving: Noisy Neighbor and Tail Latency
+
+Run the commands in this README from `labs/llm-serving`.
 
 When 10% of requests bring a 4,096-token prompt, how much slower do the short requests get? I set up this lab to check whether a long prefill interrupts a short request that is already decoding, and whether chunked prefill recovers the short-request tail at a cost in output throughput.
 
@@ -83,7 +85,7 @@ python -m pytest -q
 
 ## Reproduce the published follow-up analysis
 
-Download [follow-up-sweeps.zip](https://github.com/wsong214/llm-serving-lab/releases/download/v1.0.0/follow-up-sweeps.zip) from the release and extract it in the repository root. The archive contains the raw request and memory traces, effective scheduler settings, run metadata, and per-run result CSVs for the load sweep, budget sweep, reference replay, and successful smoke run. The GPU UUID has been replaced with a shared session label and machine-local output paths have been removed from the metadata.
+Download [follow-up-sweeps.zip](https://github.com/wsong214/llm-serving-lab/releases/download/v1.0.0/follow-up-sweeps.zip) from the release and extract it in this lab directory. The archive contains the raw request and memory traces, effective scheduler settings, run metadata, and per-run result CSVs for the load sweep, budget sweep, reference replay, and successful smoke run. The GPU UUID has been replaced with a shared session label and machine-local output paths have been removed from the metadata.
 
 Install the CPU dependencies and regenerate the sweep summaries and figures from the extracted run folders.
 

@@ -1,4 +1,6 @@
-# Quantization Lab: Selective Layer Rescue
+# Quantization: Selective Layer Rescue
+
+Run the commands in this README from `labs/quantization`.
 
 This is a semester coursework experiment. After learning the usual compression methods, the question was narrower than "does 4-bit work?":
 
@@ -8,14 +10,14 @@ The Colab notebook defaults to [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qw
 
 ## Open in Colab
 
-[https://colab.research.google.com/github/wsong214/quantization-lab/blob/main/colab_quantization_lab.ipynb](https://colab.research.google.com/github/wsong214/quantization-lab/blob/main/colab_quantization_lab.ipynb)
+[https://colab.research.google.com/github/wsong214/inference-labs/blob/main/labs/quantization/colab_quantization_lab.ipynb](https://colab.research.google.com/github/wsong214/inference-labs/blob/main/labs/quantization/colab_quantization_lab.ipynb)
 
 1. Open the link.
 2. Click **Runtime → Change runtime type**.
 3. Set the hardware accelerator to **GPU**.
 4. Click **Runtime → Run all**.
 
-A T4 run of the 1.5B default takes about 1.5–2.5 hours. The 0.5B option is closer to 45–90 minutes. The notebook clones this repo, installs the requirements, checks answer extraction, runs the GPU preset, and shows the table and chart. If 1.5B will not fit, it falls back to 0.5B.
+A T4 run of the 1.5B default takes about 1.5–2.5 hours. The 0.5B option is closer to 45–90 minutes. The notebook clones [inference-labs](https://github.com/wsong214/inference-labs), changes into `labs/quantization`, installs the requirements, checks answer extraction, runs the GPU preset, and shows the table and chart. If 1.5B will not fit, it falls back to 0.5B.
 
 ## What a visitor should look at
 
@@ -81,7 +83,9 @@ The current plot script draws:
 
 Task accuracy is a sanity check, or a public-subset score when GSM8K and MBPP load. Perplexity is the main quality number on a GPU run.
 
-## Repo layout
+## Directory layout
+
+This project lives in `labs/quantization` of the combined repository. Commands below are run from that directory.
 
 ```
 README.md, WRITEUP.md, LICENSE, colab_quantization_lab.ipynb, modal_quantization_lab.py
