@@ -40,7 +40,7 @@ def main() -> int:
         )
         return 1
     result = subprocess.run(
-        [modal_bin, "run", str(ROOT / "modal_lab.py")],
+        [modal_bin, "run", str(ROOT / "modal_lab.py"), *sys.argv[1:]],
         cwd=ROOT,
         check=False,
     )

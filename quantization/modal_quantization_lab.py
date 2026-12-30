@@ -175,21 +175,33 @@ def run_gpu_lab(model_id: str = DEFAULT_MODEL) -> str:
     return str(csv_path)
 
 
+def finish_local_run(remote_error: Exception | None, csv_path: Path, wrote_any: bool) -> None:
+    """Print downloaded artifacts and fail if the remote function did not finish."""
+    plot_path = csv_path.with_name("pareto.png")
+    if csv_path.exists():
+        print(csv_path.read_text(encoding="utf-8"))
+        print("Downloadable Modal results are in", csv_path.parent)
+        if not plot_path.exists():
+            print("pareto.png is not on the volume yet; rerun to finish remaining configs.")
+        if remote_error is not None:
+            print("The downloaded table is partial.")
+    elif not wrote_any:
+        print("No Modal results were available to download")
+    if remote_error is not None:
+        raise SystemExit(f"Remote run did not finish: {remote_error}")
+    if not csv_path.exists() and not wrote_any:
+        raise SystemExit("No Modal results were available to download")
+
+
 @app.local_entrypoint()
 def main(model: str = DEFAULT_MODEL) -> None:
     local_dir = ROOT / "results" / "modal-t4"
+    remote_error = None
     try:
         run_gpu_lab.remote(model)
     except Exception as exc:
+        remote_error = exc
         print("Remote run did not finish:", exc)
         print("Downloading any checkpoints already committed to the Modal volume.")
     written = _download_volume(local_dir)
-    csv_path = local_dir / "results.csv"
-    plot_path = local_dir / "pareto.png"
-    if csv_path.exists():
-        print(csv_path.read_text(encoding="utf-8"))
-        print("Downloadable Modal results are in", local_dir)
-        if not plot_path.exists():
-            print("pareto.png is not on the volume yet; rerun to finish remaining configs.")
-    elif not written:
-        raise SystemExit("No Modal results were available to download")
+    finish_local_run(remote_error, local_dir / "results.csv", bool(written))

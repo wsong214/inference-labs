@@ -29,7 +29,7 @@ def json_lines(data):
 def write_rows(path, rows):
     with path.open("w", newline="") as handle:
         fields = list(dict.fromkeys(key for row in rows for key in row))
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

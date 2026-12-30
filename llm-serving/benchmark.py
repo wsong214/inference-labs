@@ -79,7 +79,7 @@ def make_rows(args, cases, workloads=WORKLOADS):
 def save_csv(path, rows):
     scratch = path.with_suffix(".tmp")
     with scratch.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     scratch.replace(path)

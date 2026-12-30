@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.config import FIGURE_PATH, RAW_CSV_PATH
+from src.config import FIGURE_PATH, RAW_CSV_PATH, run_dir
 
 
 REQUIRED_COLUMNS = {
@@ -101,16 +101,30 @@ def print_summary(frame) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", type=Path, default=RAW_CSV_PATH)
-    parser.add_argument("--figure", type=Path, default=FIGURE_PATH)
+    parser.add_argument(
+        "--figure",
+        type=Path,
+        default=None,
+        help="Output figure path. Defaults to runs/<run-id>/decode_latency.png.",
+    )
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help="Write figures/decode_latency.png. Required to replace the published chart.",
+    )
     args = parser.parse_args()
+    if args.publish and args.figure is not None:
+        print("Use either --publish or --figure, not both.", file=sys.stderr)
+        return 1
+    figure_path = FIGURE_PATH if args.publish else (args.figure or (run_dir() / "decode_latency.png"))
     try:
         frame = load_runs(args.csv)
         print_summary(frame)
-        plot_runs(frame, args.figure)
+        plot_runs(frame, figure_path)
     except (FileNotFoundError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    print(f"Wrote {args.figure}")
+    print(f"Wrote {figure_path}")
     return 0
 
 

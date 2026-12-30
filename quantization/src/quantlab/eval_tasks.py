@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import ast
 import re
-import subprocess
-import sys
-import tempfile
 from pathlib import Path
 
 import torch
 from torch import nn
+
+from .sandbox import run_constrained_python
 
 
 SYSTEM_PROMPT = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
@@ -163,23 +162,7 @@ def _safe_exec_check(source: str, tests: str, timeout_s: float = 2.0) -> tuple[b
     except SyntaxError as exc:
         return False, f"syntax error: {exc}"
     program = source + "\n\n" + tests + "\n"
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "candidate.py"
-        path.write_text(program, encoding="utf-8")
-        try:
-            proc = subprocess.run(
-                [sys.executable, str(path)],
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            return False, "timeout"
-    if proc.returncode == 0:
-        return True, "ok"
-    err = (proc.stderr or proc.stdout or "failed").strip().splitlines()
-    return False, err[-1] if err else "failed"
+    return run_constrained_python(program, timeout_s=timeout_s)
 
 
 def run_reasoning(model, tokenizer, items: list[dict], device, max_new_tokens: int = 48) -> dict:

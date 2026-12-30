@@ -145,9 +145,32 @@ def plot(csv_path: Path, out_path: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", default=str(ROOT / "results" / "results.csv"))
-    parser.add_argument("--out", default=str(ROOT / "results" / "pareto.png"))
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Output chart path. Defaults to a file next to --csv, unless that would replace results/pareto.png.",
+    )
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help="Write results/pareto.png. Required to replace the published chart.",
+    )
     args = parser.parse_args()
-    path = plot(Path(args.csv), Path(args.out))
+    csv_path = Path(args.csv)
+    published_chart = ROOT / "results" / "pareto.png"
+    if args.publish and args.out:
+        raise SystemExit("Use either --publish or --out, not both.")
+    if args.publish:
+        out_path = published_chart
+    elif args.out:
+        out_path = Path(args.out)
+    else:
+        candidate = csv_path.with_name("pareto.png")
+        if candidate.resolve() == published_chart.resolve():
+            out_path = ROOT / "runs" / "pareto.png"
+        else:
+            out_path = candidate
+    path = plot(csv_path, out_path)
     print(path)
 
 

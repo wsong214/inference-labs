@@ -1,3 +1,4 @@
+import subprocess
 import sys
 from pathlib import Path
 
@@ -9,14 +10,17 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from quantlab.data import _gsm8k_gold
 from quantlab.eval_tasks import (
+    _safe_exec_check,
     align_function_name,
     extract_python,
     extract_reasoning_answer,
     reasoning_correct,
 )
-from quantlab.load import packed_checkpoint_ids
+from quantlab.experiment import _write_csv, write_unmeasured
+from quantlab.load import MODEL_REVISIONS, packed_checkpoint_ids, revision_for
 from quantlab.quant import QuantLinear, apply_weight_only_quant, dequantize_weight_int4, quantize_weight_int4
 from quantlab.rescue import rescue_names
+from quantlab.sandbox import isolation_available
 
 
 class TinyBlock(nn.Module):
@@ -122,3 +126,71 @@ def test_extract_python_unclosed_fence():
     except SyntaxError:
         ast_ok = False
     assert ast_ok
+
+
+def test_model_revisions_are_commit_pins():
+    assert revision_for("Qwen/Qwen2.5-0.5B-Instruct") == "7ae557604adf67be50417f59c2c2f167def9a775"
+    assert revision_for("Qwen/Qwen2.5-1.5B-Instruct") == "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+    awq, gptq = packed_checkpoint_ids("Qwen/Qwen2.5-1.5B-Instruct")
+    assert MODEL_REVISIONS[awq]
+    assert MODEL_REVISIONS[gptq]
+
+
+def test_placeholder_csv_uses_lf(tmp_path):
+    path = write_unmeasured("not yet measured", out_dir=tmp_path)
+    raw = path.read_bytes()
+    assert b"\r\n" not in raw
+    _write_csv(tmp_path / "again.csv", [{"status": "not_measured", "run_id": "fp_baseline"}])
+    assert b"\r\n" not in (tmp_path / "again.csv").read_bytes()
+
+
+def test_code_eval_runs_in_sandbox():
+    if not isolation_available():
+        raise AssertionError("constrained code eval needs user, mount, and network namespaces")
+    ok, detail = _safe_exec_check("def add(a, b):\n    return a + b\n", "assert add(2, 3) == 5\n")
+    assert ok, detail
+    ok, detail = _safe_exec_check(
+        "def add(a, b):\n    return a + b\n",
+        "assert open('/etc/passwd').read()\n",
+    )
+    assert not ok
+    ok, detail = _safe_exec_check(
+        "import socket\n"
+        "def add(a, b):\n"
+        "    socket.create_connection(('1.1.1.1', 53), 1)\n"
+        "    return a + b\n",
+        "assert add(2, 3) == 5\n",
+    )
+    assert not ok
+    ok, detail = _safe_exec_check("def hang():\n    while True:\n        pass\n", "hang()\n", timeout_s=2.0)
+    assert not ok
+
+
+def test_run_lab_defaults_to_runs_directory(tmp_path):
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "run_lab.py"),
+            "--placeholder",
+            "--run-id",
+            "unit-placeholder",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    written = ROOT / "runs" / "unit-placeholder" / "results.csv"
+    assert written.exists()
+    published = (ROOT / "results" / "results.csv").read_bytes()
+    assert written.read_bytes() != published
+    written.unlink()
+    written.parent.rmdir()
+
+
+def test_modal_entrypoint_fails_after_remote_error():
+    text = (ROOT / "modal_quantization_lab.py").read_text(encoding="utf-8")
+    assert "The downloaded table is partial." in text
+    assert "Remote run did not finish" in text
+    assert "raise SystemExit" in text

@@ -18,6 +18,16 @@ SUPPORTED_MODELS = (
     "Qwen/Qwen2.5-1.5B-Instruct",
     "Qwen/Qwen2.5-0.5B-Instruct",
 )
+# Same 0.5B pin as kv-cache and llm-serving. 1.5B and packed checkpoints use
+# the Hub commit that those repos currently resolve to.
+MODEL_REVISIONS = {
+    "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "Qwen/Qwen2.5-0.5B-Instruct-AWQ": "db09cd27ead7fee40cdee309693cf83601b9c899",
+    "Qwen/Qwen2.5-1.5B-Instruct-AWQ": "3ecffa0ceb27851800f45519bab9c457a04405e1",
+    "Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int4": "c34a4a91629f09f73a285f32dbd26106b033c654",
+    "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int4": "4f5a0e31008e2966e8f787964bcc4e1105e03dc3",
+}
 
 
 def packed_checkpoint_ids(model_id: str) -> tuple[str, str]:
@@ -25,8 +35,19 @@ def packed_checkpoint_ids(model_id: str) -> tuple[str, str]:
     return f"{model_id}-AWQ", f"{model_id}-GPTQ-Int4"
 
 
+def revision_for(model_id: str) -> str:
+    try:
+        return MODEL_REVISIONS[model_id]
+    except KeyError as exc:
+        raise ValueError(f"No pinned Hugging Face revision for {model_id}") from exc
+
+
 def load_tokenizer(model_id: str = DEFAULT_MODEL):
-    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(
+        model_id,
+        revision=revision_for(model_id),
+        trust_remote_code=True,
+    )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "left"
@@ -37,6 +58,7 @@ def _from_pretrained(model_id: str, dtype: torch.dtype, device: torch.device, **
     load_kwargs = {
         "trust_remote_code": True,
         "low_cpu_mem_usage": True,
+        "revision": revision_for(model_id),
         **kwargs,
     }
     try:
@@ -71,6 +93,7 @@ def _try_awq_checkpoint(model_id: str, device: torch.device):
             fuse_layers=False,
             trust_remote_code=True,
             safetensors=True,
+            revision=revision_for(model_id),
         )
         return model.to(device).eval()
     except Exception as exc:

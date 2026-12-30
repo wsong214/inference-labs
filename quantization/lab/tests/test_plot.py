@@ -46,7 +46,7 @@ def test_plot_from_csv(tmp_path):
         },
     ]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     out = tmp_path / "pareto.png"

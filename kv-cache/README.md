@@ -71,7 +71,7 @@ modal token set
 modal run --detach modal_lab.py --run-id t4-study
 ```
 
-The default run performs the 24-prompt quality study and six paired timing repeats. A shorter check uses `modal run modal_lab.py --smoke --run-id t4-smoke`. Modal GPU compute and volume storage may incur charges. The job uses a 24-hour timeout.
+The default run performs the 24-prompt quality study and six paired timing repeats. A shorter check uses `modal run modal_lab.py --smoke --run-id t4-smoke`. Modal GPU compute and volume storage may incur charges. The job uses a 4-hour timeout, sized from the finished extended T4 study plus a small margin.
 
 Results are checkpointed approximately once a minute to the Modal volume `kv-cache-lab-results`, under the run ID. Use the same command and run ID to resume an interrupted run with the same settings and source files. Run IDs must be unique across concurrent jobs. Use `--phase quality` or `--phase timing` to run one phase. When attached, a completed job downloads `runs/modal-t4-study.zip`. For a detached job or an interruption, retrieve the persisted files with:
 

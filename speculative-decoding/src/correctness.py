@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from src.config import CORRECTNESS_CSV_PATH, DRAFT_LENGTHS, MAX_NEW_TOKENS
+from src.config import DRAFT_LENGTHS, MAX_NEW_TOKENS, run_dir
 from src.decode import generate_hf_assisted, generate_target_greedy
 from src.models import encode_prompt
 from src.prompts import load_correctness_prompts
@@ -23,8 +23,10 @@ def run_correctness_check(
     device,
     draft_lengths: tuple[int, ...] = DRAFT_LENGTHS,
     max_new_tokens: int = MAX_NEW_TOKENS,
-    output_path: Path = CORRECTNESS_CSV_PATH,
+    output_path: Path | None = None,
 ) -> list[dict]:
+    if output_path is None:
+        output_path = run_dir() / "correctness.csv"
     rows = []
     prompts = load_correctness_prompts()
     for prompt in prompts:
@@ -56,7 +58,9 @@ def run_correctness_check(
             )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(
+            handle, fieldnames=list(rows[0].keys()), lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
     return rows

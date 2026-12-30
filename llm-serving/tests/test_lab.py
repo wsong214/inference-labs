@@ -198,6 +198,8 @@ def test_plots_and_changes_use_only_measured_matched_repeats(tmp_path):
     rows[10].update(status="incomplete", short_ttft_p99_ms=200)
     csv_path = tmp_path / "results.csv"
     save_csv(csv_path, rows)
+    raw = csv_path.read_bytes()
+    assert b"\r\n" not in raw
     with csv_path.open(newline="") as handle:
         data = list(csv.DictReader(handle))
     changes = "\n".join(paired_changes(data))
