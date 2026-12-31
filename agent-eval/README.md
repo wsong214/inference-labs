@@ -94,4 +94,4 @@ See [labeling/PROTOCOL.md](labeling/PROTOCOL.md). Do not fill that file with mod
 
 ## Results
 
-GPU numbers are absent until a credentialed Modal run finishes. See [results/README.md](results/README.md).
+The 31 Dec 2026 L40S run finished. Main-grid successes: stuffed 104/168, ReAct 87/168, `react_extra` 86/168, verifier-plus-retry 86/168. Cascade is 0/24 for every policy. Injection is 4/40 for ReAct and verifier-plus-retry. Details, costs, and the cascade diagnosis are in [results/report.md](results/report.md). Source files are under [results/2026-12-31-0957-l40s/all/](results/2026-12-31-0957-l40s/all/).

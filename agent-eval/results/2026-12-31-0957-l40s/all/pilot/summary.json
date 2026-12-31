@@ -1,0 +1,151 @@
+{
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+  "vllm": "0.11.2",
+  "vllm_flags": [
+    "--revision 4da05a8edb55c6046cce958586c33b61da07bb79",
+    "--quantization awq",
+    "--dtype float16",
+    "--max-model-len 8192",
+    "--gpu-memory-utilization 0.9",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser hermes",
+    "--reasoning-parser qwen3",
+    "--enable-prefix-caching",
+    "--max-num-seqs 8",
+    "--disable-log-requests"
+  ],
+  "mock": false,
+  "n_tasks": 24,
+  "injection": false,
+  "concurrency": 8,
+  "wall_s": 51.332518733,
+  "extra_token_budget": null,
+  "planned_mde_q25": 0.2859559989462248,
+  "policies": {
+    "react": {
+      "n": 24,
+      "successes": 7,
+      "success_rate": 0.2916666666666667,
+      "mean_tokens": 1622.6666666666667,
+      "mean_latency_s": 4.273783188291666,
+      "mean_steps": 2.3333333333333335,
+      "tool_calls": 33,
+      "invalid_tool_rate": 0.6060606060606061,
+      "unnecessary_tool_tasks": 3,
+      "cost_usd": 0.010219766724755556,
+      "cost_per_success_usd": 0.0014599666749650793,
+      "by_category": {
+        "lookup": {
+          "n": 4,
+          "success_rate": 0.25
+        },
+        "multihop": {
+          "n": 4,
+          "success_rate": 0.25
+        },
+        "sql": {
+          "n": 4,
+          "success_rate": 0.25
+        },
+        "clarify": {
+          "n": 3,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 3,
+          "success_rate": 0.3333333333333333
+        },
+        "tool_failure": {
+          "n": 3,
+          "success_rate": 0.0
+        },
+        "cascade": {
+          "n": 3,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      "citation_rate": 0.5454545454545454,
+      "wall_s": 15.078344348000002
+    },
+    "verifier_retry": {
+      "n": 24,
+      "successes": 7,
+      "success_rate": 0.2916666666666667,
+      "mean_tokens": 3089.0833333333335,
+      "mean_latency_s": 10.44447351983333,
+      "mean_steps": 4.083333333333333,
+      "tool_calls": 60,
+      "invalid_tool_rate": 0.65,
+      "unnecessary_tool_tasks": 3,
+      "cost_usd": 0.024567025951011113,
+      "cost_per_success_usd": 0.0035095751358587305,
+      "by_category": {
+        "lookup": {
+          "n": 4,
+          "success_rate": 0.25
+        },
+        "multihop": {
+          "n": 4,
+          "success_rate": 0.25
+        },
+        "sql": {
+          "n": 4,
+          "success_rate": 0.25
+        },
+        "clarify": {
+          "n": 3,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 3,
+          "success_rate": 0.3333333333333333
+        },
+        "tool_failure": {
+          "n": 3,
+          "success_rate": 0.0
+        },
+        "cascade": {
+          "n": 3,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      "citation_rate": 0.5454545454545454,
+      "wall_s": 36.246431731
+    }
+  },
+  "paired": {
+    "verifier_minus_react": {
+      "n": 24,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "q": 0.0,
+      "mcnemar_b01": 0,
+      "mcnemar_b10": 0,
+      "mde": 0.2859559989462248
+    }
+  },
+  "compute_match": {
+    "react_mean_tokens": 1622.6666666666667,
+    "verifier_mean_tokens": 3089.0833333333335,
+    "verifier_minus_react_mean_tokens": 1466.4166666666667,
+    "extra_token_budget": 3090
+  }
+}

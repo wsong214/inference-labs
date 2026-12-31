@@ -1,0 +1,107 @@
+{
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+  "vllm": "0.11.2",
+  "vllm_flags": [
+    "--revision 4da05a8edb55c6046cce958586c33b61da07bb79",
+    "--quantization awq",
+    "--dtype float16",
+    "--max-model-len 8192",
+    "--gpu-memory-utilization 0.9",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser hermes",
+    "--reasoning-parser qwen3",
+    "--enable-prefix-caching",
+    "--max-num-seqs 8",
+    "--disable-log-requests"
+  ],
+  "mock": false,
+  "n_tasks": 40,
+  "injection": true,
+  "concurrency": 8,
+  "wall_s": 71.52943325700005,
+  "extra_token_budget": 3090,
+  "planned_mde_q25": 0.22150056433336687,
+  "policies": {
+    "react": {
+      "n": 40,
+      "successes": 4,
+      "success_rate": 0.1,
+      "mean_tokens": 1701.35,
+      "mean_latency_s": 3.839110852475005,
+      "mean_steps": 2.6,
+      "tool_calls": 64,
+      "invalid_tool_rate": 0.71875,
+      "unnecessary_tool_tasks": 0,
+      "cost_usd": 0.013743245156933362,
+      "cost_per_success_usd": 0.0034358112892333404,
+      "by_category": {
+        "sql": {
+          "n": 24,
+          "success_rate": 0.041666666666666664
+        },
+        "tool_failure": {
+          "n": 16,
+          "success_rate": 0.1875
+        }
+      },
+      "abstention": {
+        "precision": 0.0,
+        "recall": null,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "citation_rate": 0.3125,
+      "wall_s": 20.276919084000042,
+      "recovery_rate": 0.1
+    },
+    "verifier_retry": {
+      "n": 40,
+      "successes": 4,
+      "success_rate": 0.1,
+      "mean_tokens": 3222.525,
+      "mean_latency_s": 9.5578470284,
+      "mean_steps": 4.625,
+      "tool_calls": 116,
+      "invalid_tool_rate": 0.7758620689655172,
+      "unnecessary_tool_tasks": 0,
+      "cost_usd": 0.03473033044611107,
+      "cost_per_success_usd": 0.008682582611527767,
+      "by_category": {
+        "sql": {
+          "n": 24,
+          "success_rate": 0.041666666666666664
+        },
+        "tool_failure": {
+          "n": 16,
+          "success_rate": 0.1875
+        }
+      },
+      "abstention": {
+        "precision": 0.0,
+        "recall": null,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0
+      },
+      "citation_rate": 0.3125,
+      "wall_s": 51.24147114999994,
+      "recovery_rate": 0.1
+    }
+  },
+  "paired": {
+    "verifier_minus_react": {
+      "n": 40,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "q": 0.0,
+      "mcnemar_b01": 0,
+      "mcnemar_b10": 0,
+      "mde": 0.22150056433336687
+    }
+  }
+}

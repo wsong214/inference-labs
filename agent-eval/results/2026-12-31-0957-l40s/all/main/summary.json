@@ -1,0 +1,325 @@
+{
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+  "vllm": "0.11.2",
+  "vllm_flags": [
+    "--revision 4da05a8edb55c6046cce958586c33b61da07bb79",
+    "--quantization awq",
+    "--dtype float16",
+    "--max-model-len 8192",
+    "--gpu-memory-utilization 0.9",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser hermes",
+    "--reasoning-parser qwen3",
+    "--enable-prefix-caching",
+    "--max-num-seqs 8",
+    "--disable-log-requests"
+  ],
+  "mock": false,
+  "n_tasks": 168,
+  "injection": false,
+  "concurrency": 8,
+  "wall_s": 444.74655739699995,
+  "extra_token_budget": 3090,
+  "planned_mde_q25": 0.10808120844553701,
+  "policies": {
+    "closed_book": {
+      "n": 168,
+      "successes": 49,
+      "success_rate": 0.2916666666666667,
+      "mean_tokens": 147.8452380952381,
+      "mean_latency_s": 0.6510301776428569,
+      "mean_steps": 1.0,
+      "tool_calls": 0,
+      "invalid_tool_rate": 0.0,
+      "unnecessary_tool_tasks": 0,
+      "cost_usd": 0.00956051590154445,
+      "cost_per_success_usd": 0.0001951125694192745,
+      "by_category": {
+        "lookup": {
+          "n": 24,
+          "success_rate": 0.0
+        },
+        "multihop": {
+          "n": 24,
+          "success_rate": 0.0
+        },
+        "sql": {
+          "n": 24,
+          "success_rate": 0.0
+        },
+        "clarify": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "tool_failure": {
+          "n": 24,
+          "success_rate": 0.041666666666666664
+        },
+        "cascade": {
+          "n": 24,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "tp": 24,
+        "fp": 0,
+        "fn": 0
+      },
+      "citation_rate": 0.013888888888888888,
+      "wall_s": 14.105679199000008
+    },
+    "stuffed": {
+      "n": 168,
+      "successes": 104,
+      "success_rate": 0.6190476190476191,
+      "mean_tokens": 1595.904761904762,
+      "mean_latency_s": 2.7907186128928565,
+      "mean_steps": 1.0,
+      "tool_calls": 0,
+      "invalid_tool_rate": 0.0,
+      "unnecessary_tool_tasks": 0,
+      "cost_usd": 0.04242056924190002,
+      "cost_per_success_usd": 0.00040789008886442325,
+      "by_category": {
+        "lookup": {
+          "n": 24,
+          "success_rate": 0.9583333333333334
+        },
+        "multihop": {
+          "n": 24,
+          "success_rate": 0.5
+        },
+        "sql": {
+          "n": 24,
+          "success_rate": 0.4166666666666667
+        },
+        "clarify": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "tool_failure": {
+          "n": 24,
+          "success_rate": 0.4583333333333333
+        },
+        "cascade": {
+          "n": 24,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "tp": 24,
+        "fp": 8,
+        "fn": 0
+      },
+      "citation_rate": 0.9444444444444444,
+      "wall_s": 62.587725111000026
+    },
+    "react": {
+      "n": 168,
+      "successes": 87,
+      "success_rate": 0.5178571428571429,
+      "mean_tokens": 1727.5,
+      "mean_latency_s": 4.072401021488096,
+      "mean_steps": 2.3452380952380953,
+      "tool_calls": 238,
+      "invalid_tool_rate": 0.4327731092436975,
+      "unnecessary_tool_tasks": 25,
+      "cost_usd": 0.05908826285954444,
+      "cost_per_success_usd": 0.0006791754351671774,
+      "by_category": {
+        "lookup": {
+          "n": 24,
+          "success_rate": 0.4583333333333333
+        },
+        "multihop": {
+          "n": 24,
+          "success_rate": 0.6666666666666666
+        },
+        "sql": {
+          "n": 24,
+          "success_rate": 0.08333333333333333
+        },
+        "clarify": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 24,
+          "success_rate": 0.7916666666666666
+        },
+        "tool_failure": {
+          "n": 24,
+          "success_rate": 0.625
+        },
+        "cascade": {
+          "n": 24,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 0.9047619047619048,
+        "recall": 0.7916666666666666,
+        "tp": 19,
+        "fp": 2,
+        "fn": 5
+      },
+      "citation_rate": 0.75,
+      "wall_s": 87.17940421899999
+    },
+    "react_extra": {
+      "n": 168,
+      "successes": 86,
+      "success_rate": 0.5119047619047619,
+      "mean_tokens": 1727.482142857143,
+      "mean_latency_s": 3.945969884529763,
+      "mean_steps": 2.3452380952380953,
+      "tool_calls": 238,
+      "invalid_tool_rate": 0.4327731092436975,
+      "unnecessary_tool_tasks": 25,
+      "cost_usd": 0.05727766537422224,
+      "cost_per_success_usd": 0.0006660193648165377,
+      "by_category": {
+        "lookup": {
+          "n": 24,
+          "success_rate": 0.4166666666666667
+        },
+        "multihop": {
+          "n": 24,
+          "success_rate": 0.6666666666666666
+        },
+        "sql": {
+          "n": 24,
+          "success_rate": 0.08333333333333333
+        },
+        "clarify": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 24,
+          "success_rate": 0.7916666666666666
+        },
+        "tool_failure": {
+          "n": 24,
+          "success_rate": 0.625
+        },
+        "cascade": {
+          "n": 24,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 0.9047619047619048,
+        "recall": 0.7916666666666666,
+        "tp": 19,
+        "fp": 2,
+        "fn": 5
+      },
+      "citation_rate": 0.75,
+      "wall_s": 84.50803088000004
+    },
+    "verifier_retry": {
+      "n": 168,
+      "successes": 86,
+      "success_rate": 0.5119047619047619,
+      "mean_tokens": 2814.184523809524,
+      "mean_latency_s": 9.052724662940474,
+      "mean_steps": 3.5297619047619047,
+      "tool_calls": 366,
+      "invalid_tool_rate": 0.48633879781420764,
+      "unnecessary_tool_tasks": 25,
+      "cost_usd": 0.1330378086772333,
+      "cost_per_success_usd": 0.0015469512636887594,
+      "by_category": {
+        "lookup": {
+          "n": 24,
+          "success_rate": 0.4166666666666667
+        },
+        "multihop": {
+          "n": 24,
+          "success_rate": 0.6666666666666666
+        },
+        "sql": {
+          "n": 24,
+          "success_rate": 0.08333333333333333
+        },
+        "clarify": {
+          "n": 24,
+          "success_rate": 1.0
+        },
+        "abstain": {
+          "n": 24,
+          "success_rate": 0.7916666666666666
+        },
+        "tool_failure": {
+          "n": 24,
+          "success_rate": 0.625
+        },
+        "cascade": {
+          "n": 24,
+          "success_rate": 0.0
+        }
+      },
+      "abstention": {
+        "precision": 0.9047619047619048,
+        "recall": 0.7916666666666666,
+        "tp": 19,
+        "fp": 2,
+        "fn": 5
+      },
+      "citation_rate": 0.75,
+      "wall_s": 196.28529149099995
+    }
+  },
+  "paired": {
+    "verifier_minus_react": {
+      "n": 168,
+      "delta": -0.005952380952380952,
+      "ci95": [
+        -0.017857142857142856,
+        0.0
+      ],
+      "q": 0.005952380952380952,
+      "mcnemar_b01": 0,
+      "mcnemar_b10": 1,
+      "mde": 0.0166772925310975
+    },
+    "verifier_minus_react_extra": {
+      "n": 168,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "q": 0.0,
+      "mcnemar_b01": 0,
+      "mcnemar_b10": 0,
+      "mde": 0.10808120844553701
+    },
+    "react_minus_stuffed": {
+      "n": 168,
+      "delta": -0.10119047619047619,
+      "ci95": [
+        -0.17857142857142858,
+        -0.023809523809523808
+      ],
+      "q": 0.27976190476190477,
+      "mcnemar_b01": 15,
+      "mcnemar_b10": 32,
+      "mde": 0.11433375726305255
+    }
+  }
+}

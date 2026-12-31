@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "phase": "all",
+  "out": "/results/all",
+  "kv_log": {
+    "lines": [
+      "\u001b[1;36m(EngineCore_DP0 pid=82)\u001b[0;0m INFO 12-31 17:43:15 [gpu_worker.py:359] Available KV cache memory: 33.06 GiB",
+      "\u001b[1;36m(EngineCore_DP0 pid=82)\u001b[0;0m INFO 12-31 17:43:15 [kv_cache_utils.py:1229] GPU KV cache size: 240,736 tokens",
+      "\u001b[1;36m(EngineCore_DP0 pid=82)\u001b[0;0m INFO 12-31 17:43:15 [kv_cache_utils.py:1234] Maximum concurrency for 8,192 tokens per request: 29.39x"
+    ],
+    "max_concurrency": 29.39
+  },
+  "concurrency": 8,
+  "extra_token_budget": 3090
+}

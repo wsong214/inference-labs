@@ -1,7 +1,9 @@
 # Results
 
-No GPU measurements are committed yet.
+The 31 Dec 2026 L40S Modal run finished on app `ap-oPUPnmBd5HDyutTJNZQ8oN`.
 
-This environment had no Modal credentials (`MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` / `~/.modal.toml`), so the Qwen3-8B-AWQ grid was not run. Mock-client output is a harness check, not a model result.
+Measured files: [2026-12-31-0957-l40s/all/](2026-12-31-0957-l40s/all/)
 
-When a Modal run finishes, copy `summary.json`, traces, and the startup KV log here, then write `report.md` from those files only.
+Write-up: [report.md](report.md)
+
+These are Qwen3-8B-AWQ traces, not mock-client output. Human labels for 50 traces are still unfilled.
