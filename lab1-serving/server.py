@@ -49,10 +49,16 @@ def parse_kv_log(text: str) -> dict:
     sglang = SGLANG_TOKENS.search(text)
     if sglang:
         sglang_tokens = int(sglang.group(1) or sglang.group(2))
+    tokens = kv_tokens or sglang_tokens
+    # vLLM 0.11.2 on L40S logged KV size and max-model-len concurrency, but
+    # omitted the 256-token line that L4 printed. Derive it from KV capacity.
+    concurrency_256 = concurrency.get(256)
+    if concurrency_256 is None and tokens:
+        concurrency_256 = tokens / 256
     return {
-        "kv_cache_tokens": kv_tokens or sglang_tokens,
+        "kv_cache_tokens": tokens,
         "max_concurrency": concurrency,
-        "max_concurrency_256": concurrency.get(256),
+        "max_concurrency_256": concurrency_256,
         "max_concurrency_8192": concurrency.get(8192) or concurrency.get(MAX_MODEL_LEN),
     }
 

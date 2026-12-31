@@ -152,6 +152,14 @@ def test_kv_log_and_fp8_backend():
     assert parsed["max_concurrency_256"] == 312.0
     assert parsed["max_concurrency_8192"] == 9.75
     require_startup_kv(parsed)
+    l40s = parse_kv_log(
+        "INFO GPU KV cache size: 462,000 tokens\n"
+        "INFO Maximum concurrency for 8,192 tokens per request: 56.40x"
+    )
+    assert l40s["kv_cache_tokens"] == 462000
+    assert l40s["max_concurrency_8192"] == 56.4
+    assert l40s["max_concurrency_256"] == pytest.approx(462000 / 256)
+    require_startup_kv(l40s)
     missing_concurrency = parse_kv_log("INFO GPU KV cache size: 79,872 tokens")
     with pytest.raises(ServerStartupError, match="Maximum concurrency"):
         require_startup_kv(missing_concurrency)
