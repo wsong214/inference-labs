@@ -1,4 +1,4 @@
-"""Run Lab 4 on one Modal L4. Starts vLLM, evaluates, then stops the server.
+"""Run Lab 4 on one Modal L40S. Starts vLLM, evaluates, then stops the server.
 
     modal run modal_lab.py --phase smoke
     modal run modal_lab.py --phase all
@@ -57,7 +57,7 @@ def modal_auth_blocker() -> str | None:
 
 @app.function(
     image=image,
-    gpu="L4",
+    gpu="L40S",
     cpu=4,
     memory=32768,
     timeout=6 * 60 * 60,

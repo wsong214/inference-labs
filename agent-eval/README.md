@@ -17,7 +17,8 @@ This directory is self-contained. Run commands from `agent-eval`.
 | Thinking | off (`enable_thinking: false`) |
 | Context | `--max-model-len 8192` (raised from 4096 so stuffed prompts and 6-step traces fit) |
 | Output cap | 512 new tokens per call (raised from 192) |
-| GPU | one L4, `cpu=4`, `memory=32768` |
+| GPU | one L40S, `cpu=4`, `memory=32768` |
+| Planning rate | $2.44/h all-in (L40S $1.99 + 4 cores + 32 GiB) |
 | Prefix cache | on |
 | Planning concurrency | 8, fallback 4 if the boot log `Maximum concurrency` is below 8 |
 
