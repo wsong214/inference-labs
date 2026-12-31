@@ -108,6 +108,7 @@ def install_attention(model, mode: str, dequant_fn=None, decode_fn=None, num_spl
                     mode in ("kernel_a", "compile")
                     and isinstance(past_key_value, LabCache)
                     and past_key_value.quantized
+                    and not past_key_value.return_int8
                     and key_states.dtype == torch.int8
                 ):
                     raise RuntimeError("Kernel A path expects LabCache to dequantize unless return_int8 is set")

@@ -92,6 +92,9 @@ def run_e2e(model, tokenizer, out_dir: Path) -> list[dict]:
                     "error": str(exc), "decode_ms_per_token": None,
                 })
     (out_dir / "e2e.json").write_text(json.dumps(rows, indent=2) + "\n")
+    failed = [row for row in rows if row.get("error")]
+    if failed:
+        raise RuntimeError(f"end-to-end decode failed for {len(failed)} cells: {failed[0]['error']}")
     return rows
 
 

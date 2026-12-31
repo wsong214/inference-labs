@@ -38,7 +38,7 @@ if triton is not None:
             triton.Config({"BLOCK_ROWS": 4}, num_warps=4),
             triton.Config({"BLOCK_ROWS": 4}, num_warps=8),
         ],
-        key=["n_rows", "D"],
+        key=["D"],
     )
     @triton.jit
     def _dequant_kernel(
@@ -83,7 +83,7 @@ if triton is not None:
 
     @triton.autotune(
         configs=KERNEL_B_CONFIGS,
-        key=["S", "D"],
+        key=["D"],
     )
     @triton.jit
     def _decode_kernel(

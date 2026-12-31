@@ -25,7 +25,7 @@ __global__ void dequant_int8_kernel(
         for (int i = threadIdx.x; i < vec; i += blockDim.x) {
             int4 packed = src4[i];
             const int8_t* bytes = reinterpret_cast<const int8_t*>(&packed);
-            __half tmp[16];
+            alignas(16) __half tmp[16];
             #pragma unroll
             for (int j = 0; j < 16; ++j) {
                 tmp[j] = __float2half(static_cast<float>(bytes[j]) * scale);

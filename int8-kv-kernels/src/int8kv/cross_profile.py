@@ -42,11 +42,18 @@ def profile_quant_linear(out_dir: Path) -> dict:
 
 def profile_speculative(out_dir: Path) -> dict:
     sys.path.insert(0, str(REPO / "speculative-decoding"))
-    from src.models import encode_prompt, load_models
+    from transformers import AutoModelForCausalLM
+    from src.config import DRAFT_MODEL_ID, TARGET_MODEL_ID
+    from src.models import encode_prompt, load_draft_tokenizer, load_tokenizer
     from src.decode import generate_hf_assisted, generate_target_greedy
 
-    tokenizer, draft_tok, target, draft = load_models(torch.device("cuda"))
-    encoded = encode_prompt(tokenizer, "Name three uses of a KV cache.", torch.device("cuda"))
+    device = torch.device("cuda")
+    tokenizer = load_tokenizer()
+    draft_tok = load_draft_tokenizer()
+    # transformers 4.51 uses torch_dtype; the speculative lab loader passes dtype.
+    target = AutoModelForCausalLM.from_pretrained(TARGET_MODEL_ID, torch_dtype=torch.float16).to(device).eval()
+    draft = AutoModelForCausalLM.from_pretrained(DRAFT_MODEL_ID, torch_dtype=torch.float16).to(device).eval()
+    encoded = encode_prompt(tokenizer, "Name three uses of a KV cache.", device)
 
     def target_only():
         generate_target_greedy(target, tokenizer, encoded, max_new_tokens=4)

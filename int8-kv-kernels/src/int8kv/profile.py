@@ -53,14 +53,15 @@ def nsight_probe(out_dir: Path) -> dict:
     }
     x = torch.randn(1024, 1024, device="cuda")
     torch.cuda.synchronize()
+    python = shutil.which("python") or shutil.which("python3") or "python"
     result["ncu_launch"] = _run(
-        ["ncu", "--target-processes", "all", "-o", str(out_dir / "probe"), "python", "-c",
+        ["ncu", "--target-processes", "all", "-o", str(out_dir / "probe"), python, "-c",
          "import torch; x=torch.randn(256,256,device='cuda'); y=x@x; torch.cuda.synchronize()"],
         timeout=90,
     )
     result["nsys_profile"] = _run(
         ["nsys", "profile", "-o", str(out_dir / "probe-nsys"), "--force-overwrite", "true",
-         "python", "-c",
+         python, "-c",
          "import torch; x=torch.randn(256,256,device='cuda'); y=x@x; torch.cuda.synchronize()"],
         timeout=90,
     )

@@ -12,6 +12,7 @@ class ReviewFixTests(unittest.TestCase):
         self.assertIn("src_aligned", source)
         self.assertIn("dst4[2 * i]", source)
         self.assertIn("dst4[2 * i + 1]", source)
+        self.assertIn("alignas(16)", source)
         self.assertNotIn("reinterpret_cast<int4*>(dst)[i] = *reinterpret_cast<int4*>(tmp);", source)
 
     def test_kernel_b_autotune_stays_within_eight_configs(self):
@@ -34,6 +35,12 @@ class ReviewFixTests(unittest.TestCase):
         self.assertIn("from benchmark import decode_step", source)
         self.assertIn("decode_step(model, cache, token)", source)
         self.assertNotIn("model.model(\n            input_ids=tok", source)
+
+    def test_lab2_cpu_workflow_is_separate(self):
+        workflow = (ROOT.parent / ".github" / "workflows" / "lab2-tests.yml").read_text()
+        cpu_tests = (ROOT.parent / ".github" / "workflows" / "cpu-tests.yml").read_text()
+        self.assertIn("int8-kv-kernels", workflow)
+        self.assertNotIn("int8-kv-kernels", cpu_tests)
 
     def test_modal_image_ignores_local_artifacts_and_attaches_hf_secret(self):
         source = (ROOT / "modal_lab.py").read_text()
