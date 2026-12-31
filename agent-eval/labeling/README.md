@@ -1,5 +1,5 @@
 # Human labels
 
-The 50-trace sample is **not** in this folder yet. It can only be drawn from real GPU traces.
+`sample-50.jsonl` is the unlabeled 50-trace packet drawn from the L40S main-grid ReAct and verifier-plus-retry traces. Every `human_label` is still empty.
 
-Model-made labels are not a substitute. After `modal run modal_lab.py --phase all` finishes, run the command in [PROTOCOL.md](PROTOCOL.md).
+Fill the fields in [PROTOCOL.md](PROTOCOL.md). Model-made labels are not a substitute.
