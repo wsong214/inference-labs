@@ -91,7 +91,7 @@ def write_report(out: Path, summary, quality, winners, run_meta) -> None:
     lines = [
         "# Lab 1 report",
         "",
-        "Measured Qwen2.5-7B-Instruct serving on one L4. CUDA graphs were on for every measured cell.",
+        "Measured Qwen2.5-7B-Instruct serving on one L40S. CUDA graphs were on for every measured cell.",
         "Prefix caching stayed off during the precision sweep. Chunked prefill stayed on.",
         "",
         f"Winners by short-chat cost per million output tokens: {', '.join(winners)}.",
@@ -135,7 +135,7 @@ def write_report(out: Path, summary, quality, winners, run_meta) -> None:
                 "## Run",
                 "",
                 f"Elapsed hours: {run_meta.get('elapsed_h')}",
-                f"Estimated L4 spend at $1.19/h: {run_meta.get('estimated_l4_usd')}",
+                f"Estimated L40S spend at $2.44/h: {run_meta.get('estimated_l4_usd')}",
             ]
         )
     lines.extend(

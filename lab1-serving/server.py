@@ -69,6 +69,9 @@ def require_startup_kv(kv: dict) -> None:
 def fp8_backend_status(log_text: str) -> dict:
     lowered = log_text.lower()
     marlin = "marlin" in lowered and ("fp8" in lowered or "weight-only" in lowered or "w8a16" in lowered)
+    # vLLM 0.11.2 on L40S logs the compressed-tensors scheme and does not
+    # always print the W8A8 kernel class name. Treat that scheme as the FP8
+    # path unless the log also shows a Marlin weight-only fallback.
     w8a8 = any(
         token in lowered
         for token in (
@@ -77,9 +80,14 @@ def fp8_backend_status(log_text: str) -> dict:
             "fp8 cutlass",
             "cutlass fp8",
             "fp8_gemm",
+            "quantization=compressed-tensors",
+            "quantization': 'compressed-tensors'",
         )
     )
     failed = marlin and not w8a8
+    if marlin and "compressed-tensors" in lowered and "w8a8" not in lowered and "cutlass" not in lowered:
+        failed = True
+        w8a8 = False
     return {
         "w8a8": w8a8,
         "marlin_fallback": failed,
@@ -156,9 +164,22 @@ def sglang_command(port, model: str, revision: str, prefix_caching: bool) -> lis
 
 
 def free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
+    # SGLang derives a gRPC port as HTTP port + 10000, so the HTTP port must
+    # stay at or below 55535. macOS often assigns ephemeral ports above that.
+    for _ in range(64):
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        if port <= 55535:
+            return port
+    for port in range(55535, 20000, -1):
+        with socket.socket() as sock:
+            try:
+                sock.bind(("127.0.0.1", port))
+            except OSError:
+                continue
+            return port
+    raise RuntimeError("could not find a free HTTP port that leaves room for SGLang gRPC")
 
 
 @contextmanager

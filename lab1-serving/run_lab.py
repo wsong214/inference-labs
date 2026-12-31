@@ -22,7 +22,8 @@ from pins import (
     BF16_REVISION,
     CONCURRENCY32_REQUESTS,
     ENFORCE_EAGER,
-    L4_ALL_IN_USD_PER_HOUR,
+    SERVING_ALL_IN_USD_PER_HOUR,
+    SERVING_GPU,
     PHASE1_REPEATS,
     PHASE2_REPEATS,
     PHASE3_REPEATS,
@@ -531,8 +532,9 @@ async def experiment(args):
         elapsed_h = (perf_counter() - started) / 3600
         summary = {
             "elapsed_h": elapsed_h,
-            "estimated_l4_usd": elapsed_h * L4_ALL_IN_USD_PER_HOUR,
-            "hourly_usd": L4_ALL_IN_USD_PER_HOUR,
+            "estimated_l4_usd": elapsed_h * SERVING_ALL_IN_USD_PER_HOUR,
+            "hourly_usd": SERVING_ALL_IN_USD_PER_HOUR,
+            "gpu": SERVING_GPU,
             "vllm": VLLM_VERSION,
             "cuda_graphs": True,
             "winners": winners,

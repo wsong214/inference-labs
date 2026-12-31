@@ -44,7 +44,12 @@ TENSOR_PARALLEL = 1
 # Measured cells keep CUDA graphs. Do not pass --enforce-eager.
 ENFORCE_EAGER = False
 
-L4_ALL_IN_USD_PER_HOUR = 1.19
+# Serving GPU: L4 workers stayed queued. All serving cells use one L40S
+# (Ada, native FP8). Quantization gpu-small stays on the existing T4 job.
+SERVING_GPU = "L40S"
+# Local planning rate: L40S $1.99/h + 4 cores + 32 GiB.
+SERVING_ALL_IN_USD_PER_HOUR = 2.44
+L4_ALL_IN_USD_PER_HOUR = SERVING_ALL_IN_USD_PER_HOUR  # cost helpers still import this name
 T4_ALL_IN_USD_PER_HOUR = 0.76
 CPU_CACHE_USD_PER_HOUR = 0.16
 
@@ -90,10 +95,14 @@ MMLU_CONFIG = "all"
 MMLU_SPLIT = "test"
 MMLU_REVISION = "c30699e8356da336a370243923dbaf21066bb9fe"
 
-# Frozen before the grid. 45 ms is tight for BF16 L4 decode.
+# Frozen before the grid. Recomputed for L40S from published Qwen2.5-7B
+# vLLM numbers: BF16 c=1 TPOT ~21 ms, FP8 c=1 ~14 ms. Interactive TPOT 25 ms
+# is tight for BF16 and reachable for FP8. Batch TPOT 40 ms is reachable for
+# BF16 at moderate concurrency. TTFT stays close to the L4 profiles because
+# the original TTFT bars were already loose relative to L40S prefill.
 GOODPUT_PROFILES = {
-    "interactive": {"short": (500, 45), "rag": (2000, 45), "prefix": (2000, 45)},
-    "batch": {"short": (2000, 80), "rag": (8000, 80), "prefix": (8000, 80)},
+    "interactive": {"short": (500, 25), "rag": (2000, 25), "prefix": (2000, 25)},
+    "batch": {"short": (2000, 40), "rag": (8000, 40), "prefix": (8000, 40)},
 }
 
 SOURCE_TEXT = """The lab notebook records one experiment at a time. A server receives

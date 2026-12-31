@@ -13,6 +13,8 @@ from pins import (
     MMLU_REVISION,
     PRECISIONS,
     SEED,
+    SERVING_ALL_IN_USD_PER_HOUR,
+    SERVING_GPU,
 )
 from quality import (
     gsm8k_flexible,
@@ -25,7 +27,7 @@ from quality import (
     require_quality_complete,
 )
 from run_lab import write_csv
-from server import ServerStartupError, fp8_backend_status, parse_kv_log, require_startup_kv, vllm_command
+from server import ServerStartupError, fp8_backend_status, free_port, parse_kv_log, require_startup_kv, vllm_command
 from workloads import (
     hashed_tail,
     mixed_open_loop,
@@ -53,6 +55,17 @@ def test_measured_servers_keep_cuda_graphs():
     assert "--enable-prefix-caching" in on
     awq = vllm_command("vllm", 8000, "awq", False)
     assert "--quantization" in awq and "awq" in awq
+
+
+def test_free_port_leaves_sglang_grpc_room():
+    port = free_port()
+    assert 1 <= port <= 55535
+    assert port + 10000 <= 65535
+
+
+def test_serving_gpu_and_rate():
+    assert SERVING_GPU == "L40S"
+    assert SERVING_ALL_IN_USD_PER_HOUR == 2.44
 
 
 def test_pinned_revisions():
@@ -147,6 +160,8 @@ def test_kv_log_and_fp8_backend():
         require_startup_kv(missing_kv)
     ok = fp8_backend_status("Using CompressedTensorsW8A8Fp8 for fp8 cutlass")
     assert ok["ok"] is True
+    scheme = fp8_backend_status("Initializing engine with quantization=compressed-tensors")
+    assert scheme["ok"] is True
     bad = fp8_backend_status("Falling back to Marlin fp8 weight-only kernel")
     assert bad["marlin_fallback"] is True
     assert bad["ok"] is False

@@ -14,7 +14,7 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
 
-**[Lab 1 Serving](lab1-serving/README.md)** (`lab1-serving`) sweeps Qwen2.5-7B-Instruct BF16, FP8, and AWQ on one L4, with prefix cache, a GSM8K/MMLU quality gate, and a short SGLang slice. Run commands from `lab1-serving`. GPU numbers are unmeasured until a Modal run finishes.
+**[Lab 1 Serving](lab1-serving/README.md)** (`lab1-serving`) sweeps Qwen2.5-7B-Instruct BF16, FP8, and AWQ on one L40S, with prefix cache, a GSM8K/MMLU quality gate, and a short SGLang slice. Run commands from `lab1-serving`. GPU numbers are unmeasured until a Modal run finishes.
 
 ## Tests
 

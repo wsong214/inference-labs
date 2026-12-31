@@ -1,8 +1,8 @@
-# Lab 1. 7B serving sweep on one L4
+# Lab 1. 7B serving sweep on one L40S
 
 Run the commands in this README from `lab1-serving`.
 
-This lab asks which change makes Qwen2.5-7B-Instruct cheaper to serve on one L4: BF16, FP8, AWQ INT4, or prefix caching on a shared prefix. It also records whether the limit is prefill, decode bandwidth, queueing, or KV-cache capacity, and compares a short SGLang BF16 slice against vLLM.
+This lab asks which change makes Qwen2.5-7B-Instruct cheaper to serve on one L40S: BF16, FP8, AWQ INT4, or prefix caching on a shared prefix. It also records whether the limit is prefill, decode bandwidth, queueing, or KV-cache capacity, and compares a short SGLang BF16 slice against vLLM. The serving GPU moved from L4 to L40S after L4 workers stayed queued; every serving cell uses that same L40S type.
 
 The streaming `/v1/completions` client, token-event TTFT, `ignore_eos`, NVML samples, and incomplete-run exclusion follow [`llm-serving/`](../llm-serving/). Chunked prefill stays on and is logged; that budget sweep already lives in `llm-serving/`. INT8 KV internals stay in [`kv-cache/`](../kv-cache/).
 
@@ -16,7 +16,7 @@ The streaming `/v1/completions` client, token-event TTFT, `ignore_eos`, NVML sam
 
 Engine: vLLM 0.11.2, tensor parallel 1, `--max-model-len 8192`, `--gpu-memory-utilization 0.90`, `--max-num-seqs 32`, `--max-num-batched-tokens 8192`, KV cache BF16. Prefix caching is off for the precision sweep and the quality gate. Measured cells keep CUDA graphs; `--enforce-eager` is not used.
 
-Hardware request: one Modal L4, region unset, `cpu=4`, `memory=32768`. Planning rate **$1.19/h**. Temperature 0. Seed 2026.
+Hardware request: one Modal L40S, region unset, `cpu=4`, `memory=32768`. Planning rate **$2.44/h** all-in (`$1.99` GPU + 4 cores + 32 GiB). Temperature 0. Seed 2026. The T4 quantization `gpu-small` job is unchanged.
 
 SGLang image pin: `lmsysorg/sglang:v0.5.12.post1-cu130`. The slice logs the installed SGLang version at boot.
 
@@ -46,8 +46,8 @@ That entrypoint:
 
 1. Caches the three pinned checkpoints on Volume `lab1-serving-weights`.
 2. Starts `quantization/modal_quantization_lab.py`'s `gpu-small` grid on a T4, requesting `cpu=2` and `memory=16384`.
-3. Runs vLLM Phase 0, Phase 1, quality, Phase 2, Phase 3, and the BF16 prefix-on comparison on one L4. Each precision keeps one server up for smoke, the closed-loop grid, and quality.
-4. Runs the SGLang smoke and slice on a second L4 image.
+3. Runs vLLM Phase 0, Phase 1, quality, Phase 2, Phase 3, and the BF16 prefix-on comparison on one L40S. Each precision keeps one server up for smoke, the closed-loop grid, and quality.
+4. Runs the SGLang smoke and slice on a second L40S image.
 5. Writes `lab1-results.zip` and copies T4 quantization rows to `results/quantization-t4/`.
 
 Stop leftover containers:
@@ -87,7 +87,7 @@ Goodput profiles, frozen before the grid:
 
 | Profile | Short TTFT | RAG TTFT | TPOT |
 | --- | --- | --- | --- |
-| Interactive | 500 ms | 2,000 ms | 45 ms |
-| Batch | 2,000 ms | 8,000 ms | 80 ms |
+| Interactive | 500 ms | 2,000 ms | 25 ms |
+| Batch | 2,000 ms | 8,000 ms | 40 ms |
 
-Cost uses measured busy-GPU throughput and the $1.19/h all-in L4 rate.
+Cost uses measured busy-GPU throughput and the $2.44/h all-in L40S rate. Interactive TPOT 25 ms is tight for published L40S BF16 decode (~21 ms) and reachable for FP8 (~14 ms).

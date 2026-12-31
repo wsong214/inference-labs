@@ -1,4 +1,4 @@
-"""Run Lab 1 on Modal: cache weights, vLLM+SGLang on L4, quantization gpu-small on T4."""
+"""Run Lab 1 on Modal: cache weights, vLLM+SGLang on L40S, quantization gpu-small on T4."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from pins import (
     FP8_REVISION,
     L4_CPU,
     L4_MEMORY_MIB,
+    SERVING_GPU,
     SGLANG_IMAGE,
     T4_CPU,
     T4_MEMORY_MIB,
@@ -135,7 +136,7 @@ def cache_weights() -> dict:
 
 @app.function(
     image=vllm_image,
-    gpu="L4",
+    gpu=SERVING_GPU,
     cpu=L4_CPU,
     memory=L4_MEMORY_MIB,
     timeout=12 * 60 * 60,
@@ -172,7 +173,7 @@ def run_vllm_lab() -> bytes:
 
 @app.function(
     image=sglang_image,
-    gpu="L4",
+    gpu=SERVING_GPU,
     cpu=L4_CPU,
     memory=L4_MEMORY_MIB,
     timeout=2 * 60 * 60,
@@ -291,11 +292,11 @@ def main(output: str = "lab1-results.zip", skip_quant: bool = False, skip_sglang
     if not skip_quant:
         print("Starting quantization gpu-small on T4")
         quant_handle = run_quant_gpu_small.spawn()
-    print("Running vLLM Lab 1 on L4")
+    print("Running vLLM Lab 1 on L40S")
     vllm_zip = run_vllm_lab.remote()
     sglang_zip = b""
     if not skip_sglang:
-        print("Running SGLang slice on L4")
+        print("Running SGLang slice on L40S")
         sglang_zip = run_sglang_slice.remote()
     quant_csv = None
     if quant_handle is not None:
