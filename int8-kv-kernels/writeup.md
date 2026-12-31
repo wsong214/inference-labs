@@ -6,6 +6,8 @@ This note will hold the measured L4 results: where fused INT8 attention wins, wh
 
 The kernels, CPU correctness tests, Modal runner, and benchmark protocol are in this directory. **No Modal job has been run.** This environment has no Modal credentials and no local GPU, so there are no kernel times, bandwidth percentages, profiler splits, or end-to-end ms/token numbers to report.
 
+Nsight has not been probed on an L4. If a later run shows that `ncu` works, `run_lab.py` captures one Kernel B report at S=8160. If the probe fails, the report records that Nsight stopped at the probe.
+
 Do not cite the T4 figures in `kv-cache/POST.md` as Lab 2 results. Those numbers are the motivation: INT8 decode was 31.68 ms/token vs full FP16 25.11 and eviction 22.36 at 8,160 tokens on a T4, with the INT8 path dequantizing to FP16 before SDPA.
 
 ## What to measure on L4

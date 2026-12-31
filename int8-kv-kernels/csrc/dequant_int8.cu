@@ -17,8 +17,11 @@ __global__ void dequant_int8_kernel(
     const int8_t* src = q + row * D;
     __half* dst = out + row * D;
     int vec = D / 16;
-    if ((D % 16) == 0 && ((reinterpret_cast<uintptr_t>(src) & 15) == 0)) {
+    const bool src_aligned = (reinterpret_cast<uintptr_t>(src) & 15) == 0;
+    const bool dst_aligned = (reinterpret_cast<uintptr_t>(dst) & 15) == 0;
+    if ((D % 16) == 0 && src_aligned && dst_aligned) {
         const int4* src4 = reinterpret_cast<const int4*>(src);
+        int4* dst4 = reinterpret_cast<int4*>(dst);
         for (int i = threadIdx.x; i < vec; i += blockDim.x) {
             int4 packed = src4[i];
             const int8_t* bytes = reinterpret_cast<const int8_t*>(&packed);
@@ -27,7 +30,9 @@ __global__ void dequant_int8_kernel(
             for (int j = 0; j < 16; ++j) {
                 tmp[j] = __float2half(static_cast<float>(bytes[j]) * scale);
             }
-            reinterpret_cast<int4*>(dst)[i] = *reinterpret_cast<int4*>(tmp);
+            // 16 FP16 values are 32 bytes. One int4 store would write only half the row.
+            dst4[2 * i] = *reinterpret_cast<const int4*>(tmp);
+            dst4[2 * i + 1] = *reinterpret_cast<const int4*>(tmp + 8);
         }
     } else {
         for (int i = threadIdx.x; i < D; i += blockDim.x) {

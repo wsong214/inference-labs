@@ -1,6 +1,6 @@
 # inference-labs
 
-Four independent inference experiments. Each project lives in its own directory, keeps its own dependencies, and is meant to be run from that directory. Use a separate virtualenv per project. There is no shared root `requirements.txt`.
+Five independent inference experiments. Each project lives in its own directory, keeps its own dependencies, and is meant to be run from that directory. Use a separate virtualenv per project. There is no shared root `requirements.txt`.
 
 GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run without a GPU.
 
@@ -13,6 +13,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 **[Quantization](quantization/README.md)** (`quantization`) asks which layers cause the quality drop after 4-bit quantization and whether keeping about 10% of weights in the original precision buys that quality back. Run Colab, local, or Modal commands from `quantization`.
 
 **[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
+
+**[INT8 KV Kernels](int8-kv-kernels/README.md)** (`int8-kv-kernels`) asks whether a Triton decode kernel can keep INT8 KV in registers instead of rewriting the cache as FP16. CPU tests run from `int8-kv-kernels`. GPU numbers stay unmeasured until a Modal L4 run.
 
 ## Tests
 
@@ -34,6 +36,11 @@ pytest -q lab/tests
 cd ../speculative-decoding
 python -m pip install -r requirements.txt
 python -m unittest tests.test_offline
+
+cd ../int8-kv-kernels
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install transformers==4.51.3 numpy
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 ## License

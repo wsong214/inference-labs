@@ -58,6 +58,8 @@ def decode_attention_online(
             running_max = new_max
         if return_stats:
             stats.append((acc, running_max, running_sum))
+        elif seq == 0:
+            out[head] = 0
         else:
             out[head] = (acc / running_sum).to(torch.float16)
     if return_stats:
@@ -69,11 +71,17 @@ def decode_attention_online(
 
 
 def merge_split_kv(partials) -> torch.Tensor:
-    """Merge split-KV partial (acc, max, sum) triples in FP32."""
-    acc = partials[0][0].clone()
-    running_max = partials[0][1].clone()
-    running_sum = partials[0][2].clone()
-    for part_acc, part_max, part_sum in partials[1:]:
+    """Merge split-KV partial (acc, max, sum) triples in FP32.
+
+    Empty splits have running_sum 0. Skip them so S < num_splits cannot divide by zero.
+    """
+    nonempty = [part for part in partials if torch.any(part[2] > 0)]
+    if not nonempty:
+        raise ValueError("split-KV merge needs at least one nonempty split")
+    acc = nonempty[0][0].clone()
+    running_max = nonempty[0][1].clone()
+    running_sum = nonempty[0][2].clone()
+    for part_acc, part_max, part_sum in nonempty[1:]:
         new_max = torch.maximum(running_max, part_max)
         acc = acc * torch.exp(running_max - new_max)[:, None] + part_acc * torch.exp(part_max - new_max)[:, None]
         running_sum = running_sum * torch.exp(running_max - new_max) + part_sum * torch.exp(part_max - new_max)

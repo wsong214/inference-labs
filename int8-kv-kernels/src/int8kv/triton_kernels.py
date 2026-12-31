@@ -67,17 +67,22 @@ if triton is not None:
                 out, mask=valid & mask_d,
             )
 
+    # Plan cap: at most 8 configs per kernel. Kernel B uses 8.
+    KERNEL_B_CONFIGS = [
+        triton.Config({"BLOCK_S": 32}, num_warps=4),
+        triton.Config({"BLOCK_S": 32}, num_warps=8),
+        triton.Config({"BLOCK_S": 64}, num_warps=2),
+        triton.Config({"BLOCK_S": 64}, num_warps=4),
+        triton.Config({"BLOCK_S": 64}, num_warps=8),
+        triton.Config({"BLOCK_S": 128}, num_warps=2),
+        triton.Config({"BLOCK_S": 128}, num_warps=4),
+        triton.Config({"BLOCK_S": 128}, num_warps=8),
+    ]
+    if len(KERNEL_B_CONFIGS) > 8:
+        raise RuntimeError("Kernel B autotune exceeds the 8-config cap")
+
     @triton.autotune(
-        configs=[
-            triton.Config({"BLOCK_S": 32}, num_warps=4),
-            triton.Config({"BLOCK_S": 32}, num_warps=8),
-            triton.Config({"BLOCK_S": 64}, num_warps=2),
-            triton.Config({"BLOCK_S": 64}, num_warps=4),
-            triton.Config({"BLOCK_S": 64}, num_warps=8),
-            triton.Config({"BLOCK_S": 128}, num_warps=2),
-            triton.Config({"BLOCK_S": 128}, num_warps=4),
-            triton.Config({"BLOCK_S": 128}, num_warps=8),
-        ],
+        configs=KERNEL_B_CONFIGS,
         key=["S", "D"],
     )
     @triton.jit
@@ -176,10 +181,21 @@ if triton is not None:
                 acc_ptr + split * stride_as + head * stride_ah + offs_d * stride_ad,
                 mask=mask_d, other=0.0,
             )
+            # Empty splits keep l_s = 0 and m_s = -inf. Skip them so the merge
+            # does not divide by zero when S < NUM_SPLITS.
+            nonempty = l_s > 0
             m_new = tl.maximum(m_i, m_s)
-            acc = acc * tl.exp(m_i - m_new) + acc_s * tl.exp(m_s - m_new)
-            l_i = l_i * tl.exp(m_i - m_new) + l_s * tl.exp(m_s - m_new)
-            m_i = m_new
+            acc = tl.where(
+                nonempty,
+                acc * tl.exp(m_i - m_new) + acc_s * tl.exp(m_s - m_new),
+                acc,
+            )
+            l_i = tl.where(
+                nonempty,
+                l_i * tl.exp(m_i - m_new) + l_s * tl.exp(m_s - m_new),
+                l_i,
+            )
+            m_i = tl.where(nonempty, m_new, m_i)
         out = acc / l_i
         tl.store(o_ptr + head * stride_oh + offs_d * stride_od, out.to(tl.float16), mask=mask_d)
 
@@ -264,10 +280,25 @@ def decode_attention_int8(
     return out
 
 
+def _summarize_autotune(kernel, n_configs: int) -> dict:
+    cache = getattr(kernel, "cache", {}) or {}
+    winners = []
+    for key, config in cache.items():
+        winners.append({
+            "key": list(key) if isinstance(key, tuple) else key,
+            "kwargs": dict(getattr(config, "kwargs", {}) or {}),
+            "num_warps": getattr(config, "num_warps", None),
+            "num_stages": getattr(config, "num_stages", None),
+        })
+    return {"n_configs": n_configs, "winners": winners}
+
+
 def autotune_cache_sizes():
     if triton is None:
         return {}
+    kernel_a_configs = getattr(_dequant_kernel, "configs", None) or []
+    kernel_b_configs = getattr(_decode_kernel, "configs", None) or KERNEL_B_CONFIGS
     return {
-        "kernel_a": getattr(_dequant_kernel, "cache", {}),
-        "kernel_b": getattr(_decode_kernel, "cache", {}),
+        "kernel_a": _summarize_autotune(_dequant_kernel, len(kernel_a_configs)),
+        "kernel_b": _summarize_autotune(_decode_kernel, len(kernel_b_configs)),
     }

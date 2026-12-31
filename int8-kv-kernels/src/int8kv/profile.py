@@ -26,10 +26,11 @@ def device_properties() -> dict:
     }
 
 
-def _run(cmd: list[str], timeout: int = 60) -> dict:
+def _run(cmd: list[str], timeout: int = 60, env=None, cwd=None) -> dict:
     try:
         completed = subprocess.run(
             cmd, check=False, capture_output=True, text=True, timeout=timeout,
+            env=env, cwd=cwd,
         )
         return {
             "cmd": cmd,
@@ -63,6 +64,42 @@ def nsight_probe(out_dir: Path) -> dict:
          "import torch; x=torch.randn(256,256,device='cuda'); y=x@x; torch.cuda.synchronize()"],
         timeout=90,
     )
+    return result
+
+
+def ncu_kernel_b(out_dir: Path, pythonpath: str) -> dict:
+    """One Kernel B ncu report at S=8160. Call only after the Nsight probe succeeds."""
+    import os
+    import sys
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = pythonpath
+    script = (
+        "import torch\n"
+        "from int8kv.quantize import quantize_labcache\n"
+        "from int8kv.shapes import QWEN_05B\n"
+        "from int8kv.triton_kernels import decode_attention_int8\n"
+        "shape = QWEN_05B\n"
+        "seq = 8160\n"
+        "torch.manual_seed(8160)\n"
+        "query = torch.randn(shape['hq'], shape['dim'], device='cuda', dtype=torch.float16)\n"
+        "key = torch.randn(shape['hkv'], seq, shape['dim'], device='cuda', dtype=torch.float16)\n"
+        "value = torch.randn(shape['hkv'], seq, shape['dim'], device='cuda', dtype=torch.float16)\n"
+        "k_q, k_s = quantize_labcache(key)\n"
+        "v_q, v_s = quantize_labcache(value)\n"
+        "decode_attention_int8(query, k_q, k_s, v_q, v_s, shape['gqa_group'])\n"
+        "torch.cuda.synchronize()\n"
+    )
+    report = out_dir / "kernel-b-s8160"
+    result = _run(
+        ["ncu", "--target-processes", "all", "-o", str(report), sys.executable, "-c", script],
+        timeout=600,
+        env=env,
+    )
+    result["seq"] = 8160
+    result["report"] = str(report) + ".ncu-rep"
+    result["attempted"] = True
     return result
 
 

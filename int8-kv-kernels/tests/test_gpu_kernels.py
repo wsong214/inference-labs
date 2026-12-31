@@ -64,6 +64,15 @@ class GpuKernelTests(unittest.TestCase):
         split = decode_attention_int8(query, k_q, k_s, v_q, v_s, 7, num_splits=4)
         torch.testing.assert_close(split, base, atol=2e-2, rtol=2e-2)
 
+        query = torch.randn(14, 64, device="cuda", dtype=torch.float16)
+        key = torch.randn(2, 1, 64, device="cuda", dtype=torch.float16)
+        value = torch.randn(2, 1, 64, device="cuda", dtype=torch.float16)
+        k_q, k_s = quantize_labcache(key)
+        v_q, v_s = quantize_labcache(value)
+        base = decode_attention_int8(query, k_q, k_s, v_q, v_s, 7, num_splits=1)
+        split = decode_attention_int8(query, k_q, k_s, v_q, v_s, 7, num_splits=4)
+        torch.testing.assert_close(split, base, atol=2e-2, rtol=2e-2)
+
     def test_cuda_dequant_matches_kernel_a(self):
         from int8kv.cuda_dequant import dequant_int8_cuda
         from int8kv.triton_kernels import dequant_int8

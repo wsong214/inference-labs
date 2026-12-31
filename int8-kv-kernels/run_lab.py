@@ -29,7 +29,7 @@ from int8kv.e2e import (  # noqa: E402
     load_model,
     prepare_cache,
 )
-from int8kv.profile import device_properties, nsight_probe, profile_steps  # noqa: E402
+from int8kv.profile import device_properties, ncu_kernel_b, nsight_probe, profile_steps  # noqa: E402
 from int8kv.shapes import E2E_DECODE_STEPS, E2E_PROMPTS, L4_ALL_IN_USD_PER_HOUR, REVISION  # noqa: E402
 from int8kv.timing import measure_copy_bandwidth_gbs  # noqa: E402
 
@@ -140,12 +140,18 @@ def main():
             report["quant_profile"] = profile_quant_linear(out / "profiler")
             report["spec_profile"] = profile_speculative(out / "profiler")
 
-        probe_ok = bool(report["nsight_probe"].get("ncu_launch", {}).get("ok"))
-        if probe_ok:
-            report["ncu_kernel_b"] = {
-                "attempted": True,
-                "note": "Probe succeeded; a dedicated ncu capture can be run separately.",
-            }
+    probe_ok = bool(report["nsight_probe"].get("ncu_launch", {}).get("ok"))
+    if probe_ok:
+        pythonpath = os.pathsep.join([
+            str(ROOT / "src"), str(REPO / "kv-cache"),
+            str(REPO / "speculative-decoding"), str(REPO / "quantization" / "src"),
+        ])
+        report["ncu_kernel_b"] = ncu_kernel_b(out / "nsight", pythonpath)
+    else:
+        report["ncu_kernel_b"] = {
+            "attempted": False,
+            "note": "Nsight stopped at the probe; Kernel B ncu capture was not run.",
+        }
 
     elapsed_h = (time.time() - started) / 3600
     report["elapsed_hours"] = elapsed_h

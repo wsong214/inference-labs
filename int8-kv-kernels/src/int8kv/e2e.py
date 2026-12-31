@@ -17,6 +17,7 @@ KV_CACHE_DIR = Path(__file__).resolve().parents[3] / "kv-cache"
 if str(KV_CACHE_DIR) not in sys.path:
     sys.path.insert(0, str(KV_CACHE_DIR))
 
+from benchmark import decode_step  # noqa: E402
 from kv_cache import CacheLayout, LabCache  # noqa: E402
 
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
@@ -151,31 +152,22 @@ def prefill(model, cache, input_ids, chunk: int = 128):
 @torch.inference_mode()
 def decode_ms_per_token(model, cache, prompt_ids, decode_ids, warmup: int = 4):
     cache.return_int8 = False
-    hidden = prefill(model, cache, prompt_ids)
+    prefill(model, cache, prompt_ids)
     if cache.quantized and getattr(model, "_int8kv_mode", "baseline") in ("kernel_a", "kernel_b", "compile"):
         cache.return_int8 = True
     # Teacher-force the provided decode stream so every strategy sees the same tokens.
-    stream = decode_ids
+    # decode_step is the kv-cache protocol: forward includes cache prepare/finish and lm_head.
+    if decode_ids.ndim == 1:
+        decode_ids = decode_ids[None]
+    tokens = decode_ids.split(1, dim=1)
 
-    for tok in stream[:warmup]:
-        token = tok
-        hidden = None
-        positions, mask = cache.prepare(1)
-        hidden = model.model(
-            input_ids=token, past_key_values=cache, cache_position=positions,
-            attention_mask=mask, use_cache=True,
-        ).last_hidden_state
-        cache.finish()
+    for token in tokens[:warmup]:
+        decode_step(model, cache, token)
     synchronize()
     start = perf_counter()
     steps = 0
-    for tok in stream[warmup:]:
-        positions, mask = cache.prepare(1)
-        hidden = model.model(
-            input_ids=tok, past_key_values=cache, cache_position=positions,
-            attention_mask=mask, use_cache=True,
-        ).last_hidden_state
-        cache.finish()
+    for token in tokens[warmup:]:
+        decode_step(model, cache, token)
         steps += 1
     synchronize()
     elapsed = perf_counter() - start
@@ -183,4 +175,6 @@ def decode_ms_per_token(model, cache, prompt_ids, decode_ids, warmup: int = 4):
         "decode_ms_per_token": elapsed * 1000 / steps,
         "timed_steps": steps,
         "warmup_steps": warmup,
+        "includes_lm_head": True,
+        "teacher_forced": True,
     }

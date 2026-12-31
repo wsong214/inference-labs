@@ -238,6 +238,9 @@ def run_microbenchmarks(copy_gbs: float, out_dir: Path) -> dict:
         **_gbs(b_bytes, wide_t["do_bench"]["median_ms"], copy_gbs),
     })
 
+    from .triton_kernels import autotune_cache_sizes
+
+    results["autotune"] = autotune_cache_sizes()
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "microbench.json").write_text(json.dumps(results, indent=2) + "\n")
     return results

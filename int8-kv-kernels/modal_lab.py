@@ -10,6 +10,17 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 APP_NAME = "int8-kv-kernels"
 VOLUME_NAME = "int8-kv-kernels"
+HF_SECRET_NAME = "huggingface-secret"
+LOCAL_IGNORE = [
+    ".venv",
+    "**/.venv",
+    "__pycache__",
+    "**/__pycache__",
+    "results",
+    "results/**",
+    "**/results",
+    "**/results/**",
+]
 
 app = modal.App(APP_NAME)
 volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
@@ -30,10 +41,10 @@ image = (
         "PYTHONUNBUFFERED": "1",
         "TORCH_CUDA_ARCH_LIST": "8.9",
     })
-    .add_local_dir(ROOT, remote_path="/lab/int8-kv-kernels")
-    .add_local_dir(REPO / "kv-cache", remote_path="/lab/kv-cache")
-    .add_local_dir(REPO / "quantization", remote_path="/lab/quantization")
-    .add_local_dir(REPO / "speculative-decoding", remote_path="/lab/speculative-decoding")
+    .add_local_dir(ROOT, remote_path="/lab/int8-kv-kernels", ignore=LOCAL_IGNORE)
+    .add_local_dir(REPO / "kv-cache", remote_path="/lab/kv-cache", ignore=LOCAL_IGNORE)
+    .add_local_dir(REPO / "quantization", remote_path="/lab/quantization", ignore=LOCAL_IGNORE)
+    .add_local_dir(REPO / "speculative-decoding", remote_path="/lab/speculative-decoding", ignore=LOCAL_IGNORE)
 )
 
 
@@ -45,6 +56,7 @@ image = (
     timeout=3 * 60 * 60,
     scaledown_window=60,
     volumes={"/data": volume, "/cache": modal.Volume.from_name("int8-kv-kernels-cache", create_if_missing=True)},
+    secrets=[modal.Secret.from_name(HF_SECRET_NAME)],
 )
 def run_lab(run_id: str, skip_e2e: bool = False, skip_cross_profile: bool = False) -> dict:
     import json
