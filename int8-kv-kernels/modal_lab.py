@@ -1,4 +1,4 @@
-"""Run Lab 2 on one Modal L4. Does not keep a warm container."""
+"""Run Lab 2 on one Modal L40S. Does not keep a warm container."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ image = (
 
 @app.function(
     image=image,
-    gpu="L4",
+    gpu="L40S",
     cpu=4,
     memory=32768,
     timeout=3 * 60 * 60,
@@ -92,7 +92,7 @@ def run_lab(run_id: str, skip_e2e: bool = False, skip_cross_profile: bool = Fals
 
 
 @app.local_entrypoint()
-def main(run_id: str = "l4", skip_e2e: bool = False, skip_cross_profile: bool = False):
+def main(run_id: str = "l40s", skip_e2e: bool = False, skip_cross_profile: bool = False):
     result = run_lab.remote(run_id, skip_e2e, skip_cross_profile)
     destination = ROOT / "results" / f"modal-{run_id}.json"
     destination.parent.mkdir(parents=True, exist_ok=True)

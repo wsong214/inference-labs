@@ -14,7 +14,7 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
 
-**[INT8 KV Kernels](int8-kv-kernels/README.md)** (`int8-kv-kernels`) asks whether a Triton decode kernel can keep INT8 KV in registers instead of rewriting the cache as FP16. CPU tests run from `int8-kv-kernels`. GPU numbers stay unmeasured until a Modal L4 run.
+**[INT8 KV Kernels](int8-kv-kernels/README.md)** (`int8-kv-kernels`) asks whether a Triton decode kernel can keep INT8 KV in registers instead of rewriting the cache as FP16. CPU tests run from `int8-kv-kernels`. GPU numbers stay unmeasured until a Modal L40S run.
 
 ## Tests
 

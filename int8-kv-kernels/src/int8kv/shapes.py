@@ -14,4 +14,7 @@ E2E_DECODE_STEPS = 32
 MODEL_ID = "Qwen/Qwen2.5-0.5B-Instruct"
 REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
 
-L4_ALL_IN_USD_PER_HOUR = 1.19
+# Local planning rate: L40S $1.99/h + 4 cores + 32 GiB.
+SERVING_GPU = "L40S"
+L40S_ALL_IN_USD_PER_HOUR = 2.44
+L4_ALL_IN_USD_PER_HOUR = L40S_ALL_IN_USD_PER_HOUR  # older imports still use this name

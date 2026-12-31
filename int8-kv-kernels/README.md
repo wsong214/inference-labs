@@ -2,7 +2,7 @@
 
 Hiring signal: CUDA/Triton, transformer internals, numerical correctness, profiling, memory-bandwidth reasoning.
 
-**Research question.** On one L4, for Qwen2.5-0.5B decode shapes, how much of the INT8 KV slowdown is materializing FP16 K/V, and can a Triton decode kernel that dequantizes in registers recover bandwidth without changing the stored cache?
+**Research question.** On one L40S, for Qwen2.5-0.5B decode shapes, how much of the INT8 KV slowdown is materializing FP16 K/V, and can a Triton decode kernel that dequantizes in registers recover bandwidth without changing the stored cache? The GPU moved from L4 to L40S after L4 workers stayed queued.
 
 The existing `kv-cache/` study stores K and V as INT8 with one FP16 scale per head vector, then `LabCache.update()` rewrites the visible cache as FP16 on every step. This lab keeps that storage format and attacks the rewrite.
 
@@ -31,18 +31,18 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## GPU run on Modal
 
-Needs Modal credentials (`modal token set` or `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`). One L4, `cpu=4`, `memory=32768`, region unset. The function returns and the container stops. Do not deploy a warm app.
+Needs Modal credentials (`modal token set` or `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`). One L40S, `cpu=4`, `memory=32768`, region unset. Planning rate **$2.44/h** all-in. The function returns and the container stops. Do not deploy a warm app.
 
 ```sh
 cd int8-kv-kernels
 python -m pip install -r requirements.txt
-modal run modal_lab.py --run-id l4
+modal run modal_lab.py --run-id l40s
 ```
 
 Results land on Volume `int8-kv-kernels` under the run id. Download with:
 
 ```sh
-modal volume get int8-kv-kernels /l4 results/l4
+modal volume get int8-kv-kernels /l40s results/l40s
 ```
 
 ## Correctness rules
@@ -54,4 +54,4 @@ Report max abs error, RMSE, and cosine similarity. Max relative error is compute
 
 ## Status
 
-See [writeup.md](writeup.md). GPU numbers are recorded only after a real L4 run.
+See [writeup.md](writeup.md). GPU numbers are recorded only after a real L40S run.

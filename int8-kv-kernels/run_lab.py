@@ -30,7 +30,13 @@ from int8kv.e2e import (  # noqa: E402
     prepare_cache,
 )
 from int8kv.profile import device_properties, ncu_kernel_b, nsight_probe, profile_steps  # noqa: E402
-from int8kv.shapes import E2E_DECODE_STEPS, E2E_PROMPTS, L4_ALL_IN_USD_PER_HOUR, REVISION  # noqa: E402
+from int8kv.shapes import (  # noqa: E402
+    E2E_DECODE_STEPS,
+    E2E_PROMPTS,
+    L40S_ALL_IN_USD_PER_HOUR,
+    REVISION,
+    SERVING_GPU,
+)
 from int8kv.timing import measure_copy_bandwidth_gbs  # noqa: E402
 
 
@@ -100,7 +106,7 @@ def run_e2e(model, tokenizer, out_dir: Path) -> list[dict]:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=ROOT / "results" / "l4")
+    parser.add_argument("--out", type=Path, default=ROOT / "results" / "l40s")
     parser.add_argument("--skip-e2e", action="store_true")
     parser.add_argument("--skip-cross-profile", action="store_true")
     args = parser.parse_args()
@@ -158,12 +164,14 @@ def main():
 
     elapsed_h = (time.time() - started) / 3600
     report["elapsed_hours"] = elapsed_h
-    report["approx_usd_at_1_19_per_hour"] = elapsed_h * L4_ALL_IN_USD_PER_HOUR
+    report["gpu"] = SERVING_GPU
+    report["hourly_usd"] = L40S_ALL_IN_USD_PER_HOUR
+    report["approx_usd"] = elapsed_h * L40S_ALL_IN_USD_PER_HOUR
     (out / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n")
     print(json.dumps({
         "out": str(out),
         "elapsed_hours": elapsed_h,
-        "approx_usd": report["approx_usd_at_1_19_per_hour"],
+        "approx_usd": report["approx_usd"],
         "copy_gbs": copy_gbs,
     }, indent=2))
 
