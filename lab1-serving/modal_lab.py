@@ -64,6 +64,7 @@ cpu_image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install("huggingface_hub>=0.26", "hf_transfer")
     .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1"})
+    .add_local_python_source("pins")
 )
 
 quant_image = (
@@ -82,6 +83,7 @@ quant_image = (
         remote_path="/root/quantization-lab",
         ignore=[".git", ".venv", "**/__pycache__", "**/.pytest_cache", "results/modal-t4"],
     )
+    .add_local_python_source("pins")
 )
 
 
