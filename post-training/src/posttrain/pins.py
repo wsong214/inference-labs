@@ -64,10 +64,11 @@ DPO_EFFECTIVE_BATCH = 16
 DPO_MICROBATCH = 1
 DPO_WARMUP_RATIO = 0.03
 
-# Hardware. SFT LoRA BF16 fits an L4; DPO chosen+rejected at 1024 often does not.
-SFT_GPU = "L4"
-DPO_GPU = "A100-40GB"
-EVAL_GPU = "L4"
+# Hardware. L4 workers stayed queued. SFT, DPO, eval, and the judge use L40S.
+# L40S has 48 GiB, above the A100-40GB DPO request and the smoke DPO peak of 18.7 GiB.
+SFT_GPU = "L40S"
+DPO_GPU = "L40S"
+EVAL_GPU = "L40S"
 JUDGE_GPU = "L40S"
 CPU_CORES = 4
 MEMORY_MIB = 32768
@@ -84,7 +85,11 @@ RATE_USD_PER_HOUR = {
 
 CHATML_TEMPLATE = (
     "{% for message in messages %}"
-    "{{ '<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n' }}"
+    "{{ '<|im_start|>' + message['role'] + '\n' }}"
+    "{% if message['role'] == 'assistant' %}"
+    "{% generation %}{{ message['content'] + '<|im_end|>' }}{% endgeneration %}"
+    "{% else %}{{ message['content'] + '<|im_end|>' }}{% endif %}"
+    "{{ '\n' }}"
     "{% endfor %}"
     "{% if add_generation_prompt %}"
     "{{ '<|im_start|>assistant\n' }}"

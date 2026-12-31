@@ -11,7 +11,7 @@ After LoRA SFT, does DPO produce a genuine improvement in instruction following 
 - Base: Qwen2.5-7B, revision `d149729398750b98c0af14eb82c78cfe92750796`, ChatML added at SFT.
 - SFT: 6,000 license-filtered Tulu-3 examples, LoRA r=16, lr 2e-4, one epoch, seed 42.
 - DPO: 2,000 UltraFeedback pairs, beta 0.1, **lr 5e-6**, new LoRA on the merged SFT model, reference log-probs precomputed.
-- Hardware: SFT and eval on L4; DPO on A100-40GB; pairwise judge Qwen2.5-32B-Instruct-AWQ on L40S.
+- Hardware: SFT, DPO, eval, and the Qwen2.5-32B-Instruct-AWQ pairwise judge on L40S.
 - Eval: IFEval 541, GSM8K 200, MMLU 570, style metrics, 40 pairwise prompts with order swap.
 
 ## CPU data prep (measured)

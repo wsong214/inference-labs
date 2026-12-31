@@ -5,6 +5,7 @@ Containers use a short scaledown window and exit when the stage ends.
 
     modal run modal_lab.py
     modal run modal_lab.py --stage smoke
+    modal run modal_lab.py --stage resume --run-id lab3-maskfix
 """
 
 from __future__ import annotations
@@ -114,7 +115,7 @@ def cache_weights() -> dict:
 
 @app.function(
     image=train_image,
-    gpu="L4",
+    gpu="L40S",
     cpu=CPU,
     memory=MEMORY,
     timeout=4 * 3600,
@@ -151,7 +152,7 @@ def run_sft(run_id: str, smoke: bool = False, n_examples: int = 6000) -> dict:
 
 @app.function(
     image=train_image,
-    gpu="A100-40GB",
+    gpu="L40S",
     cpu=CPU,
     memory=MEMORY,
     timeout=4 * 3600,
@@ -198,7 +199,7 @@ def run_dpo(run_id: str, smoke: bool = False, n_pairs: int = 2000) -> dict:
 
 @app.function(
     image=eval_image,
-    gpu="L4",
+    gpu="L40S",
     cpu=CPU,
     memory=MEMORY,
     timeout=3 * 3600,
@@ -308,12 +309,12 @@ def main(stage: str = "all", run_id: str = "lab3", sft_examples: int = 6000, dpo
             return
     if stage in {"all", "sft"}:
         print(run_sft.remote(run_id, smoke=False, n_examples=sft_examples))
-    if stage in {"all", "dpo"}:
+    if stage in {"all", "dpo", "resume"}:
         print(run_dpo.remote(run_id, smoke=False, n_pairs=dpo_pairs))
-    if stage in {"all", "eval"}:
+    if stage in {"all", "eval", "resume"}:
         for checkpoint in ("base", "sft", "dpo"):
             print(run_eval.remote(run_id, checkpoint))
-    if stage in {"all", "judge"}:
+    if stage in {"all", "judge", "resume"}:
         print(run_judge.remote(run_id))
-    if stage in {"all", "score"}:
+    if stage in {"all", "score", "resume"}:
         print(run_score.remote(run_id))

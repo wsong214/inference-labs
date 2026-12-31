@@ -9,7 +9,7 @@ Training starts from [`Qwen/Qwen2.5-7B`](https://huggingface.co/Qwen/Qwen2.5-7B)
 ## Design changes from the written proposal
 
 - DPO learning rate is **5e-6**. The proposal range 5e-7 to 1e-6 is a full-finetune range and is too low for LoRA.
-- SFT stays on one L4. DPO runs on **A100-40GB** because BF16 7B DPO keeps chosen and rejected sequences live and may not fit an L4. Eval stays on L4.
+- SFT, DPO, and eval run on one **L40S**. DPO stays off L4 because BF16 7B chosen+rejected may not fit 24 GiB. L40S has 48 GiB, and the smoke DPO peak was 18.7 GiB.
 - The 40-prompt pairwise slice is judged by **Qwen2.5-32B-Instruct-AWQ** on an L40S, with order swapped. Human labels are not available. The judge is a style check, not ground truth.
 - Dollar caps are treated as planning numbers. Containers still stop when a stage ends.
 
@@ -46,7 +46,7 @@ python scripts/run_on_modal.py
 python scripts/run_on_modal.py --stage smoke
 ```
 
-The default entrypoint caches weights, runs the 50-step / 20-step smoke, then SFT, DPO, L4 eval, the 32B judge, and CPU scoring. Each function sets `scaledown_window=10` and exits when the stage finishes.
+The default entrypoint caches weights, runs the 50-step / 20-step smoke, then SFT, DPO, L40S eval, the 32B judge, and CPU scoring. `--stage resume` skips cache, smoke, and SFT, then runs DPO, eval, judge, and score from an existing `sft/merged` checkpoint. Each function sets `scaledown_window=10` and exits when the stage finishes.
 
 If the smoke SFT rate is under 400 tok/s, the full run cuts to 4,000 SFT examples and 1,500 DPO pairs.
 

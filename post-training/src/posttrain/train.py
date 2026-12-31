@@ -233,7 +233,11 @@ def train_dpo(
             save_strategy="no",
             bf16=True,
             gradient_checkpointing=True,
-            gradient_checkpointing_kwargs={"use_reentrant": False},
+            # Non-reentrant checkpointing died on A100 DPO at step 14/125:
+            # SavedTensorHooks.cpp INTERNAL ASSERT while closing
+            # _checkpoint_without_reentrant_generator. Reentrant checkpointing
+            # avoids that generator cleanup path.
+            gradient_checkpointing_kwargs={"use_reentrant": True},
             max_length=MAX_LENGTH,
             max_prompt_length=512,
             beta=DPO_BETA,

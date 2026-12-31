@@ -123,3 +123,26 @@ class IFEvalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AssistantMaskTests(unittest.TestCase):
+    def test_chat_template_masks_only_assistant_and_end_token(self):
+        from tokenizers import Tokenizer, models, pre_tokenizers
+        from transformers import PreTrainedTokenizerFast
+        from posttrain.chatml import apply_chatml
+
+        backend = Tokenizer(models.WordLevel(
+            {"[UNK]": 0, "<|im_start|>": 1, "<|im_end|>": 2,
+             "user": 3, "assistant": 4, "question": 5, "answer": 6},
+            unk_token="[UNK]",
+        ))
+        backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+        tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]", eos_token="<|im_end|>")
+        tokenizer.add_special_tokens({"additional_special_tokens": ["<|im_start|>", "<|im_end|>"]})
+        apply_chatml(tokenizer)
+        messages = [{"role": "user", "content": "question"}, {"role": "assistant", "content": "answer"}]
+        encoded = tokenizer.apply_chat_template(messages, tokenize=True, return_dict=True, return_assistant_tokens_mask=True)
+        selected = [tokenizer.convert_ids_to_tokens(token) for token, mask in zip(encoded["input_ids"], encoded["assistant_masks"]) if mask]
+        self.assertEqual(selected, ["answer", "<|im_end|>"])
+        self.assertEqual(tokenizer.apply_chat_template(messages, tokenize=False),
+                         "<|im_start|>user\nquestion<|im_end|>\n<|im_start|>assistant\nanswer<|im_end|>\n")
