@@ -149,8 +149,7 @@ async def stream(client: httpx.AsyncClient, request: Request, scheduled_s: float
                     if ids:
                         trace.token_events.append((now, len(ids)))
                     elif text:
-                        trace.token_source = "text_chunks"
-                        trace.token_events.append((now, 1))
+                        raise ValueError("stream chunk missing token_ids")
                 if usage := event.get("usage"):
                     trace.prompt_tokens = usage["prompt_tokens"]
                     trace.output_tokens = usage["completion_tokens"]
@@ -163,15 +162,10 @@ async def stream(client: httpx.AsyncClient, request: Request, scheduled_s: float
             )
         if request.ignore_eos:
             received = sum(count for _, count in trace.token_events)
-            if trace.token_source == "token_ids":
-                if received != trace.output_tokens or received != request.output_tokens:
-                    raise ValueError(
-                        f"expected {request.output_tokens} output tokens, got {received} IDs "
-                        f"and {trace.output_tokens} in server usage"
-                    )
-            elif trace.output_tokens != request.output_tokens:
+            if received != trace.output_tokens or received != request.output_tokens:
                 raise ValueError(
-                    f"expected {request.output_tokens} output tokens, got {trace.output_tokens}"
+                    f"expected {request.output_tokens} output tokens, got {received} IDs "
+                    f"and {trace.output_tokens} in server usage"
                 )
     except (httpx.HTTPError, TimeoutError, ValueError, KeyError, TypeError) as error:
         trace.error = f"{type(error).__name__}: {error}"

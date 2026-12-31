@@ -57,6 +57,15 @@ def parse_kv_log(text: str) -> dict:
     }
 
 
+def require_startup_kv(kv: dict) -> None:
+    if kv.get("kv_cache_tokens") is None:
+        raise ServerStartupError("startup log did not print GPU KV cache size")
+    if not kv.get("max_concurrency"):
+        raise ServerStartupError("startup log did not print Maximum concurrency for N tokens")
+    if kv.get("max_concurrency_256") is None:
+        raise ServerStartupError("startup log did not print Maximum concurrency for 256 tokens")
+
+
 def fp8_backend_status(log_text: str) -> dict:
     lowered = log_text.lower()
     marlin = "marlin" in lowered and ("fp8" in lowered or "weight-only" in lowered or "w8a16" in lowered)

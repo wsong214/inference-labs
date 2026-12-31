@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -9,15 +10,30 @@ from pathlib import Path
 
 from client import Request, closed_loop
 from pins import (
+    GSM8K_CONFIG,
+    GSM8K_DATASET,
     GSM8K_MAX_TOKENS,
+    GSM8K_N,
+    GSM8K_REVISION,
+    GSM8K_SPLIT,
+    MMLU_CONFIG,
+    MMLU_DATASET,
     MMLU_MAX_TOKENS,
+    MMLU_N,
+    MMLU_REVISION,
+    MMLU_SPLIT,
     QUALITY_CONCURRENCY,
     QWEN_CHAT_TEMPLATE,
 )
 
 GSM8K_ANSWER = re.compile(r"####\s*(-?[0-9][0-9,]*(?:\.[0-9]+)?)")
 LAST_NUMBER = re.compile(r"-?[0-9][0-9,]*(?:\.[0-9]+)?")
-MMLU_LETTER = re.compile(r"\b([ABCD])\b", re.IGNORECASE)
+MMLU_LONE = re.compile(r"^\s*[\(\[]?\s*([ABCD])\s*[\)\].:]?\s*$", re.IGNORECASE)
+MMLU_MARKER = re.compile(
+    r"(?:(?:the\s+)?(?:final\s+)?answer|choice|option)\s*(?:is|:|=)?\s*[\(\[]?\s*([ABCD])\b",
+    re.IGNORECASE,
+)
+MMLU_TOKEN = re.compile(r"\b([ABCD])\b", re.IGNORECASE)
 def default_eval_dir() -> Path:
     env = os.environ.get("LAB1_EVAL_DIR")
     candidates = [
@@ -66,8 +82,22 @@ def gsm8k_flexible(text: str) -> str | None:
 
 
 def mmlu_letter(text: str) -> str | None:
-    match = MMLU_LETTER.search((text or "").strip())
-    return match.group(1).upper() if match else None
+    """Accept a lone A–D letter, or one letter after an explicit answer marker."""
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    lone = MMLU_LONE.match(raw)
+    if lone:
+        return lone.group(1).upper()
+    markers = [match.group(1).upper() for match in MMLU_MARKER.finditer(raw)]
+    unique = set(markers)
+    if len(unique) != 1:
+        return None
+    letter = markers[0]
+    tokens = {match.group(1).upper() for match in MMLU_TOKEN.finditer(raw)}
+    if tokens != {letter}:
+        return None
+    return letter
 
 
 def gsm8k_prompt(question: str) -> str:
@@ -90,12 +120,66 @@ def mmlu_prompt(item: dict) -> str:
     return QWEN_CHAT_TEMPLATE.format(prompt=body)
 
 
+def item_ids_sha256(ids: list[str]) -> str:
+    payload = "\n".join(ids) + "\n"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def load_eval_manifest(eval_dir: Path | None = None) -> dict:
+    root = eval_dir or EVAL_DIR
+    path = root / "eval_manifest.json"
+    if not path.exists():
+        raise RuntimeError(f"missing eval manifest: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _require_pinned_slice(name: str, rows: list[dict], spec: dict, expected: dict) -> None:
+    if spec.get("dataset") != expected["dataset"]:
+        raise RuntimeError(f"{name} dataset {spec.get('dataset')!r} != pinned {expected['dataset']!r}")
+    if spec.get("revision") != expected["revision"]:
+        raise RuntimeError(f"{name} revision {spec.get('revision')!r} != pinned {expected['revision']!r}")
+    if spec.get("config") != expected["config"] or spec.get("split") != expected["split"]:
+        raise RuntimeError(f"{name} config/split does not match the pinned draw")
+    if spec.get("n") != expected["n"] or len(rows) != expected["n"]:
+        raise RuntimeError(f"expected {expected['n']} {name} items, got {len(rows)}")
+    ids = [row.get("id") for row in rows]
+    if any(not item_id for item_id in ids) or len(set(ids)) != len(ids):
+        raise RuntimeError(f"{name} items must have unique ids")
+    digest = item_ids_sha256(ids)
+    pinned = spec.get("item_ids_sha256")
+    if digest != pinned:
+        raise RuntimeError(f"{name} item ids do not match the frozen hash")
+
+
 def load_eval_items(eval_dir: Path | None = None) -> dict:
     root = eval_dir or EVAL_DIR
+    manifest = load_eval_manifest(root)
     gsm = load_jsonl(root / "gsm8k_500.jsonl")
     mmlu = load_jsonl(root / "mmlu_1000.jsonl")
-    if len(gsm) != 500 or len(mmlu) != 1000:
-        raise RuntimeError(f"expected 500 GSM8K and 1000 MMLU items, got {len(gsm)} and {len(mmlu)}")
+    _require_pinned_slice(
+        "gsm8k",
+        gsm,
+        manifest.get("gsm8k") or {},
+        {
+            "dataset": GSM8K_DATASET,
+            "revision": GSM8K_REVISION,
+            "config": GSM8K_CONFIG,
+            "split": GSM8K_SPLIT,
+            "n": GSM8K_N,
+        },
+    )
+    _require_pinned_slice(
+        "mmlu",
+        mmlu,
+        manifest.get("mmlu") or {},
+        {
+            "dataset": MMLU_DATASET,
+            "revision": MMLU_REVISION,
+            "config": MMLU_CONFIG,
+            "split": MMLU_SPLIT,
+            "n": MMLU_N,
+        },
+    )
     return {"gsm8k": gsm, "mmlu": mmlu}
 
 
@@ -181,7 +265,17 @@ def grade_quality(items: dict, traces) -> dict:
         "mmlu": mmlu_ok,
         "details": details,
         "errors": sum(1 for trace in traces if trace.error),
+        "unparsed_mmlu": sum(1 for row in details if row["task"] == "mmlu" and row.get("pred") is None),
     }
+
+
+def require_quality_complete(graded: dict) -> None:
+    errors = int(graded.get("errors") or 0)
+    if errors:
+        raise RuntimeError(f"quality run had {errors} item errors")
+    expected = GSM8K_N + MMLU_N
+    if graded.get("n_requests") not in (None, expected):
+        raise RuntimeError(f"quality run scored {graded.get('n_requests')} items, expected {expected}")
 
 
 async def run_quality(client, model: str, items: dict | None = None, concurrency: int = QUALITY_CONCURRENCY):

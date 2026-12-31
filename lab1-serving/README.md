@@ -20,7 +20,7 @@ Hardware request: one Modal L4, region unset, `cpu=4`, `memory=32768`. Planning 
 
 SGLang image pin: `lmsysorg/sglang:v0.5.12.post1-cu130`. The slice logs the installed SGLang version at boot.
 
-Quality items are frozen in `eval/`: 500 GSM8K test ids and 1,000 stratified MMLU test ids, seed 2026.
+Quality items are frozen in `eval/`: 500 GSM8K test ids and 1,000 stratified MMLU test ids, seed 2026. `eval/eval_manifest.json` pins `openai/gsm8k` at `740312add88f781978c0658806c59bc2815b9866` and `cais/mmlu` at `c30699e8356da336a370243923dbaf21066bb9fe`, plus a SHA-256 of each ordered item-id list. The loader refuses to score when the loaded ids do not match. MMLU grading accepts a lone A–D letter or a letter after an explicit answer marker; any other reply is unparsed and wrong.
 
 ## What this directory does not contain yet
 
@@ -76,9 +76,9 @@ SGLang needs its own image or install. `run_lab.py --skip-sglang` runs the vLLM 
 
 ## Phases
 
-- Phase 0: one short cell per precision, concurrency 1, 8 requests. Hard stop if FP8 is not W8A8, AWQ does not load, prefix caching is not off, or the KV log is missing.
+- Phase 0: one short cell per precision, concurrency 1, 8 requests. Hard stop if FP8 is not W8A8, AWQ does not load, prefix caching is not off, or the startup log is missing `GPU KV cache size` or `Maximum concurrency for N tokens`.
 - Phase 1: BF16 / FP8 / AWQ × concurrency 1 and 8 × short 128/128 and RAG 2000/256 × 3 repeats. Concurrency 32 on short chat only if the logged max concurrency for 256-token sequences is at least 32.
-- Phase 5: 500 GSM8K + 1,000 MMLU, greedy, same items, prefix cache off. Report accuracy, paired delta vs BF16, McNemar p, and the 95% CI.
+- Phase 5: 500 GSM8K + 1,000 MMLU, greedy, same items, prefix cache off. Report accuracy, paired delta vs BF16, McNemar p, and the 95% CI. Any item error is a hard stop; `quality_summary.json` keeps the raw error count.
 - Phase 2: best two Phase 1 configs by short-chat cost per million output tokens. Shared 2,000-token prefix, cache off vs on, concurrency 8, 3 repeats.
 - Phase 3: Phase 1 winner, mixed 90/10 short/RAG, Poisson arrivals, 150 requests, two rates, 3 repeats.
 - Phase 6: SGLang BF16 short and RAG at concurrency 1 and 8, 2 repeats, then one shared-prefix cache-on cell on both engines.

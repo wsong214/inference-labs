@@ -1,21 +1,31 @@
+import asyncio
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
+import httpx
 import pytest
 
-from client import Request, Trace
+from client import Request, Trace, stream
 from metrics import cell_metrics, cost_fields, mcnemar_exact, paired_delta_ci, quantile, tpot_ms
-from pins import ENFORCE_EAGER, PRECISIONS, SEED
+from pins import (
+    ENFORCE_EAGER,
+    GSM8K_REVISION,
+    MMLU_REVISION,
+    PRECISIONS,
+    SEED,
+)
 from quality import (
     gsm8k_flexible,
     gsm8k_gold,
     gsm8k_strict,
+    item_ids_sha256,
     load_eval_items,
     mmlu_letter,
     mmlu_prompt,
+    require_quality_complete,
 )
-from server import fp8_backend_status, parse_kv_log, vllm_command
+from run_lab import write_csv
+from server import ServerStartupError, fp8_backend_status, parse_kv_log, require_startup_kv, vllm_command
 from workloads import (
     hashed_tail,
     mixed_open_loop,
@@ -128,6 +138,13 @@ def test_kv_log_and_fp8_backend():
     assert parsed["kv_cache_tokens"] == 79872
     assert parsed["max_concurrency_256"] == 312.0
     assert parsed["max_concurrency_8192"] == 9.75
+    require_startup_kv(parsed)
+    missing_concurrency = parse_kv_log("INFO GPU KV cache size: 79,872 tokens")
+    with pytest.raises(ServerStartupError, match="Maximum concurrency"):
+        require_startup_kv(missing_concurrency)
+    missing_kv = parse_kv_log("INFO Maximum concurrency for 256 tokens per request: 312.00x")
+    with pytest.raises(ServerStartupError, match="GPU KV cache size"):
+        require_startup_kv(missing_kv)
     ok = fp8_backend_status("Using CompressedTensorsW8A8Fp8 for fp8 cutlass")
     assert ok["ok"] is True
     bad = fp8_backend_status("Falling back to Marlin fp8 weight-only kernel")
@@ -140,6 +157,12 @@ def test_quality_extractors_and_frozen_items():
     assert gsm8k_strict("work\n#### 1,024") == "1024"
     assert gsm8k_flexible("the answer is 42") == "42"
     assert mmlu_letter("The answer is B.") == "B"
+    assert mmlu_letter("B") == "B"
+    assert mmlu_letter("C.") == "C"
+    assert mmlu_letter("Answer: D") == "D"
+    assert mmlu_letter("A or B") is None
+    assert mmlu_letter("The answer is A or B") is None
+    assert mmlu_letter("I think B") is None
     items = load_eval_items(ROOT / "eval")
     assert len(items["gsm8k"]) == 500
     assert len(items["mmlu"]) == 1000
@@ -150,6 +173,10 @@ def test_quality_extractors_and_frozen_items():
     manifest = json.loads((ROOT / "eval" / "eval_manifest.json").read_text())
     assert manifest["seed"] == 2026
     assert manifest["gsm8k"]["n"] == 500
+    assert manifest["gsm8k"]["revision"] == GSM8K_REVISION
+    assert manifest["mmlu"]["revision"] == MMLU_REVISION
+    assert manifest["gsm8k"]["item_ids_sha256"] == item_ids_sha256([row["id"] for row in items["gsm8k"]])
+    assert manifest["mmlu"]["item_ids_sha256"] == item_ids_sha256([row["id"] for row in items["mmlu"]])
 
 
 def test_mcnemar_and_paired_ci():
@@ -163,6 +190,53 @@ def test_mcnemar_and_paired_ci():
     assert stats["delta"] == pytest.approx(-0.02)
     lo, hi = stats["delta_ci95"]
     assert lo < stats["delta"] < hi
+
+
+def test_load_eval_items_refuses_id_mismatch(tmp_path):
+    eval_dir = tmp_path / "eval"
+    eval_dir.mkdir()
+    for name in ("gsm8k_500.jsonl", "mmlu_1000.jsonl", "eval_manifest.json"):
+        (eval_dir / name).write_text((ROOT / "eval" / name).read_text())
+    rows = (eval_dir / "gsm8k_500.jsonl").read_text().splitlines()
+    first = json.loads(rows[0])
+    first["id"] = "gsm8k-wrong"
+    rows[0] = json.dumps(first)
+    (eval_dir / "gsm8k_500.jsonl").write_text("\n".join(rows) + "\n")
+    with pytest.raises(RuntimeError, match="item ids"):
+        load_eval_items(eval_dir)
+
+
+def test_quality_errors_are_a_hard_stop():
+    with pytest.raises(RuntimeError, match="item errors"):
+        require_quality_complete({"errors": 2, "n_requests": 1500})
+    require_quality_complete({"errors": 0, "n_requests": 1500})
+
+
+def test_csv_writer_uses_lf(tmp_path):
+    path = tmp_path / "results.csv"
+    write_csv(path, [{"phase": "phase0", "status": "measured"}])
+    raw = path.read_bytes()
+    assert b"\r" not in raw
+    assert raw.endswith(b"\n")
+
+
+def test_stream_requires_token_ids():
+    async def handler(req):
+        events = [
+            {"choices": [{"text": "hello"}]},
+            {"choices": [], "usage": {"prompt_tokens": 2, "completion_tokens": 1}},
+        ]
+        body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+        body += "data: [DONE]\n\n"
+        return httpx.Response(200, text=body)
+
+    async def run():
+        async with httpx.AsyncClient(base_url="http://test", transport=httpx.MockTransport(handler)) as client:
+            return await stream(client, Request(0, [1, 2], 1, "short"), 0.0, "lab1")
+
+    trace = asyncio.run(run())
+    assert "token_ids" in trace.error
+    assert trace.token_source == "token_ids"
 
 
 def test_analyze_refuses_unmeasured(tmp_path):

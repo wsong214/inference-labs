@@ -1,6 +1,6 @@
 # inference-labs
 
-Four independent inference experiments. Each project lives in its own directory, keeps its own dependencies, and is meant to be run from that directory. Use a separate virtualenv per project. There is no shared root `requirements.txt`.
+Five independent inference experiments. Each project lives in its own directory, keeps its own dependencies, and is meant to be run from that directory. Use a separate virtualenv per project. There is no shared root `requirements.txt`.
 
 GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run without a GPU.
 
@@ -13,6 +13,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 **[Quantization](quantization/README.md)** (`quantization`) asks which layers cause the quality drop after 4-bit quantization and whether keeping about 10% of weights in the original precision buys that quality back. Run Colab, local, or Modal commands from `quantization`.
 
 **[Speculative Decoding](speculative-decoding/README.md)** (`speculative-decoding`) measures when a draft model makes greedy decoding faster, and when rejected draft tokens make it slower. Run Colab, local, or Modal commands from `speculative-decoding`.
+
+**[Lab 1 Serving](lab1-serving/README.md)** (`lab1-serving`) sweeps Qwen2.5-7B-Instruct BF16, FP8, and AWQ on one L4, with prefix cache, a GSM8K/MMLU quality gate, and a short SGLang slice. Run commands from `lab1-serving`. GPU numbers are unmeasured until a Modal run finishes.
 
 ## Tests
 
@@ -34,6 +36,10 @@ pytest -q lab/tests
 cd ../speculative-decoding
 python -m pip install -r requirements.txt
 python -m unittest tests.test_offline
+
+cd ../lab1-serving
+python -m pip install -r requirements-test.txt
+python -m pytest -q
 ```
 
 ## License

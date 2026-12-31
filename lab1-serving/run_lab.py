@@ -36,7 +36,7 @@ from pins import (
     SOURCE_TEXT,
     VLLM_VERSION,
 )
-from quality import load_eval_items, run_quality
+from quality import load_eval_items, require_quality_complete, run_quality
 from server import (
     ServerStartupError,
     engine_env,
@@ -44,6 +44,7 @@ from server import (
     free_port,
     parse_kv_log,
     read_vllm_settings,
+    require_startup_kv,
     serve_process,
     sglang_command,
     vllm_command,
@@ -99,7 +100,9 @@ def write_csv(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     scratch = path.with_suffix(".tmp")
     with scratch.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=RESULT_FIELDS, extrasaction="ignore")
+        writer = csv.DictWriter(
+            handle, fieldnames=RESULT_FIELDS, extrasaction="ignore", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
     scratch.replace(path)
@@ -143,8 +146,7 @@ def vllm_session(precision: str, prefix_caching: bool, gpu, out: Path, startup_t
         }
         if precision == "fp8" and backend and not backend["ok"]:
             raise ServerStartupError(f"FP8 smoke failed: {backend['note']}")
-        if kv["kv_cache_tokens"] is None:
-            raise ServerStartupError("startup log did not print GPU KV cache size")
+        require_startup_kv(kv)
         yield port, spec["model"], meta
 
 
@@ -250,6 +252,8 @@ def pick_winners(rows: list[dict], quality: dict) -> list[str]:
 
 
 def quality_gate(bf16: dict, other: dict) -> dict:
+    require_quality_complete(bf16)
+    require_quality_complete(other)
     gsm = paired_delta_ci(bf16["gsm8k_strict"], other["gsm8k_strict"])
     mmlu = paired_delta_ci(bf16["mmlu"], other["mmlu"])
     # Full gate: report the CI. Collapse detector thresholds stay available.
@@ -334,6 +338,19 @@ async def run_precision_block(precision, rows, quality, servers, args, gpu, item
             save_jsonl(args.out / f"quality.{precision}.details.jsonl", graded["details"])
             quality[precision] = graded
             write_csv(args.out / "results.csv", rows)
+            append_json(
+                args.out / "quality_summary.json",
+                {
+                    name: {
+                        "gsm8k_strict_acc": report["gsm8k_strict_acc"],
+                        "gsm8k_flexible_acc": report["gsm8k_flexible_acc"],
+                        "mmlu_acc": report["mmlu_acc"],
+                        "errors": report["errors"],
+                    }
+                    for name, report in quality.items()
+                },
+            )
+            require_quality_complete(graded)
 
 
 async def run_phase2(winners, rows, servers, args, gpu):

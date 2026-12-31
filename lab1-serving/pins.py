@@ -80,6 +80,16 @@ GSM8K_MAX_TOKENS = 512
 MMLU_MAX_TOKENS = 16
 QUALITY_CONCURRENCY = 8
 
+# Frozen eval draws. Revisions are Hub commit hashes; item-id hashes live in eval_manifest.json.
+GSM8K_DATASET = "openai/gsm8k"
+GSM8K_CONFIG = "main"
+GSM8K_SPLIT = "test"
+GSM8K_REVISION = "740312add88f781978c0658806c59bc2815b9866"
+MMLU_DATASET = "cais/mmlu"
+MMLU_CONFIG = "all"
+MMLU_SPLIT = "test"
+MMLU_REVISION = "c30699e8356da336a370243923dbaf21066bb9fe"
+
 # Frozen before the grid. 45 ms is tight for BF16 L4 decode.
 GOODPUT_PROFILES = {
     "interactive": {"short": (500, 45), "rag": (2000, 45), "prefix": (2000, 45)},
