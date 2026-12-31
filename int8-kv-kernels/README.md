@@ -42,8 +42,10 @@ modal run modal_lab.py --run-id l40s
 Results land on Volume `int8-kv-kernels` under the run id. Download with:
 
 ```sh
-modal volume get int8-kv-kernels /l40s results/l40s
+modal volume get int8-kv-kernels /l40s results/l40s-2026-12-31
 ```
+
+The 31 Dec 2026 L40S artifacts are in `results/l40s-2026-12-31/`. Do not mix them with the older `results/l40s/` tree.
 
 ## Correctness rules
 
@@ -54,4 +56,4 @@ Report max abs error, RMSE, and cosine similarity. Max relative error is compute
 
 ## Status
 
-See [writeup.md](writeup.md). GPU numbers are recorded only after a real L40S run.
+See [writeup.md](writeup.md). L40S numbers from 31 Dec 2026 are in `results/l40s-2026-12-31/`. Hot Kernel A dequant reached 42.6% of measured 630.91 GB/s copy bandwidth at S=8160. Kernel B matched the float32 INT8 reference and was slower than dequant-then-SDPA on 0.5B decode.

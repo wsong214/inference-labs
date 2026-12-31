@@ -1,0 +1,74 @@
+[
+  {
+    "prompt_tokens": 4064,
+    "mode": "baseline",
+    "decode_ms_per_token": 15.256486749999608,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "kernel_a",
+    "decode_ms_per_token": 20.285029571428176,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "kernel_b",
+    "decode_ms_per_token": 18.344867464286096,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "compile",
+    "decode_ms_per_token": 20.114354964286058,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "baseline",
+    "decode_ms_per_token": 15.44176435714257,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "kernel_a",
+    "decode_ms_per_token": 20.285868607142987,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "kernel_b",
+    "decode_ms_per_token": 18.542467857142547,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "compile",
+    "decode_ms_per_token": 20.565618285714443,
+    "timed_steps": 28,
+    "warmup_steps": 4,
+    "includes_lm_head": true,
+    "teacher_forced": true
+  }
+]

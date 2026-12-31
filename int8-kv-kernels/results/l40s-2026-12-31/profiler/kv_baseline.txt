@@ -1,0 +1,46 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          ProfilerStep*         0.00%       0.000us         0.00%       0.000us       0.000us     153.639ms      1348.27%     153.639ms      51.213ms             3  
+                                          ProfilerStep*        21.36%      32.972ms        99.99%     154.331ms      51.444ms       0.000us         0.00%      11.396ms       3.799ms             3  
+                                           aten::linear         0.90%       1.393ms        18.66%      28.806ms      57.154us       0.000us         0.00%       4.177ms       8.287us           504  
+                                           aten::matmul         0.73%       1.121ms         6.37%       9.834ms      33.794us       0.000us         0.00%       3.436ms      11.809us           291  
+                                               aten::mm         3.70%       5.708ms         4.55%       7.025ms      24.391us       3.433ms        30.12%       3.433ms      11.919us           288  
+std::enable_if<!(false), void>::type internal::gemvx...         0.00%       0.000us         0.00%       0.000us       0.000us       3.129ms        27.45%       3.129ms      14.484us           216  
+                                            aten::copy_         4.90%       7.560ms         9.87%      15.240ms       9.531us       2.348ms        20.60%       2.348ms       1.468us          1599  
+                                               aten::to         0.61%     946.090us        10.90%      16.821ms      12.685us       0.000us         0.00%       1.534ms       1.157us          1326  
+                                         aten::_to_copy         2.21%       3.416ms        10.28%      15.875ms      15.518us       0.000us         0.00%       1.534ms       1.499us          1023  
+                                              aten::mul         4.89%       7.553ms         6.99%      10.796ms      13.428us       1.229ms        10.78%       1.229ms       1.528us           804  
+std::enable_if<!(false), void>::type internal::gemvx...         0.00%       0.000us         0.00%       0.000us       0.000us       1.048ms         9.20%       1.048ms       3.640us           288  
+                                            aten::addmm         3.02%       4.667ms         9.13%      14.096ms      65.258us     744.099us         6.53%     744.099us       3.445us           216  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     740.741us         6.50%     740.741us       1.715us           432  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us     631.906us         5.55%     631.906us       1.443us           438  
+                     aten::scaled_dot_product_attention         0.40%     617.009us         3.79%       5.849ms      81.232us       0.000us         0.00%     615.842us       8.553us            72  
+              aten::_scaled_dot_product_flash_attention         0.59%     911.071us         3.39%       5.232ms      72.663us       0.000us         0.00%     615.842us       8.553us            72  
+                         aten::_flash_attention_forward         0.76%       1.169ms         2.58%       3.989ms      55.400us     615.842us         5.40%     615.842us       8.553us            72  
+                                              aten::add         2.42%       3.736ms         3.54%       5.469ms      12.573us     484.515us         4.25%     484.515us       1.114us           435  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     484.002us         4.25%     484.002us       1.681us           288  
+                                            aten::clone         0.61%     946.638us         5.10%       7.869ms      27.324us       0.000us         0.00%     445.217us       1.546us           288  
+void pytorch_flash::flash_fwd_splitkv_kernel<Flash_f...         0.00%       0.000us         0.00%       0.000us       0.000us     426.945us         3.75%     426.945us       5.930us            72  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     391.652us         3.44%     391.652us       2.720us           144  
+                                             aten::amax         1.22%       1.881ms         1.61%       2.481ms      17.230us     340.961us         2.99%     340.961us       2.368us           144  
+void at::native::reduce_kernel<512, 1, at::native::R...         0.00%       0.000us         0.00%       0.000us       0.000us     340.961us         2.99%     340.961us       2.368us           144  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     338.946us         2.97%     338.946us       1.177us           288  
+                                              aten::div         2.02%       3.113ms         2.75%       4.238ms      14.714us     333.346us         2.93%     333.346us       1.157us           288  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     327.712us         2.88%     327.712us       1.103us           297  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     311.553us         2.73%     311.553us       1.082us           288  
+                                             aten::mean         1.17%       1.800ms         1.56%       2.410ms      16.394us     308.929us         2.71%     308.929us       2.102us           147  
+void at::native::reduce_kernel<512, 1, at::native::R...         0.00%       0.000us         0.00%       0.000us       0.000us     308.929us         2.71%     308.929us       2.102us           147  
+                                aten::repeat_interleave         0.41%     635.213us         3.76%       5.800ms      40.279us       0.000us         0.00%     303.265us       2.106us           144  
+                                           aten::clamp_         1.02%       1.574ms         4.84%       7.476ms      51.917us     154.593us         1.36%     297.505us       2.066us           144  
+                                              aten::abs         0.90%       1.395ms         2.97%       4.580ms      15.903us     147.905us         1.30%     295.810us       1.027us           288  
+                                              aten::cat         1.33%       2.049ms         1.77%       2.725ms      18.538us     271.810us         2.39%     271.810us       1.849us           147  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us     267.266us         2.35%     267.266us       1.856us           144  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     264.067us         2.32%     264.067us       1.206us           219  
+                                              aten::neg         1.12%       1.722ms         1.54%       2.379ms      16.524us     225.346us         1.98%     225.346us       1.565us           144  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     225.346us         1.98%     225.346us       1.565us           144  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     218.144us         1.91%     218.144us       1.484us           147  
+void pytorch_flash::flash_fwd_splitkv_combine_kernel...         0.00%       0.000us         0.00%       0.000us       0.000us     188.897us         1.66%     188.897us       2.624us            72  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 154.350ms
+Self CUDA time total: 11.395ms
