@@ -1,0 +1,895 @@
+{
+  "seed": 2026,
+  "facts": {
+    "league_name": "Cedar Ridge Athletic League",
+    "league_abbr": "CRAL",
+    "founded": 2011,
+    "commissioner": "Dana Holt",
+    "trophy": "Holt Cup",
+    "season": 2025,
+    "n_teams": 6,
+    "n_players": 48,
+    "n_games": 30,
+    "wins": {
+      "t-harbor": 5,
+      "t-pine": 6,
+      "t-cedar": 6,
+      "t-ridge": 7,
+      "t-kestrel": 4,
+      "t-otter": 2
+    },
+    "points_for": {
+      "t-harbor": 957,
+      "t-pine": 915,
+      "t-cedar": 983,
+      "t-ridge": 1005,
+      "t-kestrel": 959,
+      "t-otter": 938
+    },
+    "games_played": {
+      "t-harbor": 10,
+      "t-pine": 10,
+      "t-cedar": 10,
+      "t-ridge": 10,
+      "t-kestrel": 10,
+      "t-otter": 10
+    },
+    "player_points": {
+      "p001": 266,
+      "p002": 167,
+      "p003": 118,
+      "p004": 143,
+      "p005": 87,
+      "p006": 42,
+      "p007": 30,
+      "p008": 104,
+      "p009": 198,
+      "p010": 220,
+      "p011": 119,
+      "p012": 95,
+      "p013": 78,
+      "p014": 34,
+      "p015": 41,
+      "p016": 130,
+      "p017": 292,
+      "p018": 132,
+      "p019": 163,
+      "p020": 89,
+      "p021": 76,
+      "p022": 67,
+      "p023": 36,
+      "p024": 128,
+      "p025": 199,
+      "p026": 282,
+      "p027": 99,
+      "p028": 121,
+      "p029": 73,
+      "p030": 62,
+      "p031": 21,
+      "p032": 148,
+      "p033": 174,
+      "p034": 177,
+      "p035": 164,
+      "p036": 134,
+      "p037": 61,
+      "p038": 69,
+      "p039": 33,
+      "p040": 147,
+      "p041": 252,
+      "p042": 165,
+      "p043": 108,
+      "p044": 59,
+      "p045": 61,
+      "p046": 62,
+      "p047": 73,
+      "p048": 158
+    },
+    "player_rebounds": {
+      "p001": 75,
+      "p002": 65,
+      "p003": 42,
+      "p004": 59,
+      "p005": 51,
+      "p006": 51,
+      "p007": 76,
+      "p008": 67,
+      "p009": 76,
+      "p010": 72,
+      "p011": 39,
+      "p012": 58,
+      "p013": 50,
+      "p014": 79,
+      "p015": 65,
+      "p016": 55,
+      "p017": 50,
+      "p018": 65,
+      "p019": 70,
+      "p020": 67,
+      "p021": 63,
+      "p022": 69,
+      "p023": 43,
+      "p024": 66,
+      "p025": 49,
+      "p026": 68,
+      "p027": 74,
+      "p028": 70,
+      "p029": 67,
+      "p030": 69,
+      "p031": 77,
+      "p032": 52,
+      "p033": 77,
+      "p034": 38,
+      "p035": 52,
+      "p036": 75,
+      "p037": 87,
+      "p038": 50,
+      "p039": 46,
+      "p040": 78,
+      "p041": 58,
+      "p042": 65,
+      "p043": 48,
+      "p044": 71,
+      "p045": 72,
+      "p046": 55,
+      "p047": 50,
+      "p048": 73
+    },
+    "player_games": {
+      "p001": 10,
+      "p002": 10,
+      "p003": 10,
+      "p004": 10,
+      "p005": 10,
+      "p006": 10,
+      "p007": 10,
+      "p008": 10,
+      "p009": 10,
+      "p010": 10,
+      "p011": 10,
+      "p012": 10,
+      "p013": 10,
+      "p014": 10,
+      "p015": 10,
+      "p016": 10,
+      "p017": 10,
+      "p018": 10,
+      "p019": 10,
+      "p020": 10,
+      "p021": 10,
+      "p022": 10,
+      "p023": 10,
+      "p024": 10,
+      "p025": 10,
+      "p026": 10,
+      "p027": 10,
+      "p028": 10,
+      "p029": 10,
+      "p030": 10,
+      "p031": 10,
+      "p032": 10,
+      "p033": 10,
+      "p034": 10,
+      "p035": 10,
+      "p036": 10,
+      "p037": 10,
+      "p038": 10,
+      "p039": 10,
+      "p040": 10,
+      "p041": 10,
+      "p042": 10,
+      "p043": 10,
+      "p044": 10,
+      "p045": 10,
+      "p046": 10,
+      "p047": 10,
+      "p048": 10
+    },
+    "scoring_leader_id": "p017",
+    "scoring_leader_name": "Cora Jones",
+    "scoring_leader_points": 292,
+    "rebound_leader_id": "p037",
+    "rebound_leader_name": "Rafi Moss",
+    "best_team_id": "t-ridge",
+    "best_team_name": "Ridge Bears",
+    "best_team_wins": 7,
+    "injured_player_id": "p004",
+    "injured_player_name": "Soren Perez",
+    "injured_status": "out for the season with a left knee sprain",
+    "traded_player_id": "p011",
+    "traded_player_name": "Vik Kerr",
+    "official_trade_team": "Cedar Hawks",
+    "rumor_trade_team": "Northbridge Kestrels",
+    "teams": [
+      {
+        "team_id": "t-harbor",
+        "name": "Harbor Owls",
+        "city": "Port Ellis",
+        "coach": "Mira Chen",
+        "arena": "Ellis Pier Arena",
+        "capacity": 11200
+      },
+      {
+        "team_id": "t-pine",
+        "name": "Pine Foxes",
+        "city": "Northridge",
+        "coach": "Owen Blake",
+        "arena": "Cedar Bowl",
+        "capacity": 9800
+      },
+      {
+        "team_id": "t-cedar",
+        "name": "Cedar Hawks",
+        "city": "Millstone",
+        "coach": "Priya Shah",
+        "arena": "Millstone Yard",
+        "capacity": 10450
+      },
+      {
+        "team_id": "t-ridge",
+        "name": "Ridge Bears",
+        "city": "Highvale",
+        "coach": "Luis Ortega",
+        "arena": "Highvale Fieldhouse",
+        "capacity": 8700
+      },
+      {
+        "team_id": "t-kestrel",
+        "name": "Northbridge Kestrels",
+        "city": "Northbridge",
+        "coach": "Amira Cole",
+        "arena": "Cole Pavilion",
+        "capacity": 12100
+      },
+      {
+        "team_id": "t-otter",
+        "name": "Millstone Otters",
+        "city": "Westmill",
+        "coach": "Jonah Peck",
+        "arena": "Westmill Dock",
+        "capacity": 7600
+      }
+    ],
+    "players": [
+      {
+        "player_id": "p001",
+        "name": "Drew Kerr",
+        "team_id": "t-harbor",
+        "position": "G",
+        "jersey": 4
+      },
+      {
+        "player_id": "p002",
+        "name": "Quinn Diaz",
+        "team_id": "t-harbor",
+        "position": "G",
+        "jersey": 7
+      },
+      {
+        "player_id": "p003",
+        "name": "Hugo Nash",
+        "team_id": "t-harbor",
+        "position": "F",
+        "jersey": 7
+      },
+      {
+        "player_id": "p004",
+        "name": "Soren Perez",
+        "team_id": "t-harbor",
+        "position": "F",
+        "jersey": 10
+      },
+      {
+        "player_id": "p005",
+        "name": "Soren Ortiz",
+        "team_id": "t-harbor",
+        "position": "C",
+        "jersey": 13
+      },
+      {
+        "player_id": "p006",
+        "name": "Hugo Adler",
+        "team_id": "t-harbor",
+        "position": "G",
+        "jersey": 13
+      },
+      {
+        "player_id": "p007",
+        "name": "Tess Cho",
+        "team_id": "t-harbor",
+        "position": "G",
+        "jersey": 16
+      },
+      {
+        "player_id": "p008",
+        "name": "Drew Jones",
+        "team_id": "t-harbor",
+        "position": "F",
+        "jersey": 19
+      },
+      {
+        "player_id": "p009",
+        "name": "Drew Ortiz",
+        "team_id": "t-pine",
+        "position": "G",
+        "jersey": 3
+      },
+      {
+        "player_id": "p010",
+        "name": "Ada Perez",
+        "team_id": "t-pine",
+        "position": "G",
+        "jersey": 6
+      },
+      {
+        "player_id": "p011",
+        "name": "Vik Kerr",
+        "team_id": "t-pine",
+        "position": "F",
+        "jersey": 9
+      },
+      {
+        "player_id": "p012",
+        "name": "Gia Moss",
+        "team_id": "t-pine",
+        "position": "F",
+        "jersey": 9
+      },
+      {
+        "player_id": "p013",
+        "name": "Ivy Lang",
+        "team_id": "t-pine",
+        "position": "C",
+        "jersey": 12
+      },
+      {
+        "player_id": "p014",
+        "name": "Lila Moss",
+        "team_id": "t-pine",
+        "position": "G",
+        "jersey": 15
+      },
+      {
+        "player_id": "p015",
+        "name": "Yuri Cho",
+        "team_id": "t-pine",
+        "position": "G",
+        "jersey": 15
+      },
+      {
+        "player_id": "p016",
+        "name": "Yuri Kerr",
+        "team_id": "t-pine",
+        "position": "F",
+        "jersey": 18
+      },
+      {
+        "player_id": "p017",
+        "name": "Cora Jones",
+        "team_id": "t-cedar",
+        "position": "G",
+        "jersey": 5
+      },
+      {
+        "player_id": "p018",
+        "name": "Jules Ortiz",
+        "team_id": "t-cedar",
+        "position": "G",
+        "jersey": 5
+      },
+      {
+        "player_id": "p019",
+        "name": "Elena Jones",
+        "team_id": "t-cedar",
+        "position": "F",
+        "jersey": 8
+      },
+      {
+        "player_id": "p020",
+        "name": "Ada Lang",
+        "team_id": "t-cedar",
+        "position": "F",
+        "jersey": 11
+      },
+      {
+        "player_id": "p021",
+        "name": "Lila Ortiz",
+        "team_id": "t-cedar",
+        "position": "C",
+        "jersey": 11
+      },
+      {
+        "player_id": "p022",
+        "name": "Nina Cho",
+        "team_id": "t-cedar",
+        "position": "G",
+        "jersey": 14
+      },
+      {
+        "player_id": "p023",
+        "name": "Marco Perez",
+        "team_id": "t-cedar",
+        "position": "G",
+        "jersey": 17
+      },
+      {
+        "player_id": "p024",
+        "name": "Drew Nash",
+        "team_id": "t-cedar",
+        "position": "F",
+        "jersey": 17
+      },
+      {
+        "player_id": "p025",
+        "name": "Quinn Perez",
+        "team_id": "t-ridge",
+        "position": "G",
+        "jersey": 4
+      },
+      {
+        "player_id": "p026",
+        "name": "Marco Ibarra",
+        "team_id": "t-ridge",
+        "position": "G",
+        "jersey": 7
+      },
+      {
+        "player_id": "p027",
+        "name": "Nina Perez",
+        "team_id": "t-ridge",
+        "position": "F",
+        "jersey": 7
+      },
+      {
+        "player_id": "p028",
+        "name": "Quinn Adler",
+        "team_id": "t-ridge",
+        "position": "F",
+        "jersey": 10
+      },
+      {
+        "player_id": "p029",
+        "name": "Soren Hale",
+        "team_id": "t-ridge",
+        "position": "C",
+        "jersey": 13
+      },
+      {
+        "player_id": "p030",
+        "name": "Elena Boone",
+        "team_id": "t-ridge",
+        "position": "G",
+        "jersey": 13
+      },
+      {
+        "player_id": "p031",
+        "name": "Willa Diaz",
+        "team_id": "t-ridge",
+        "position": "G",
+        "jersey": 16
+      },
+      {
+        "player_id": "p032",
+        "name": "Willa Nash",
+        "team_id": "t-ridge",
+        "position": "F",
+        "jersey": 19
+      },
+      {
+        "player_id": "p033",
+        "name": "Pia Ellis",
+        "team_id": "t-kestrel",
+        "position": "G",
+        "jersey": 3
+      },
+      {
+        "player_id": "p034",
+        "name": "Pia Hale",
+        "team_id": "t-kestrel",
+        "position": "G",
+        "jersey": 6
+      },
+      {
+        "player_id": "p035",
+        "name": "Vik Perez",
+        "team_id": "t-kestrel",
+        "position": "F",
+        "jersey": 9
+      },
+      {
+        "player_id": "p036",
+        "name": "Willa Ibarra",
+        "team_id": "t-kestrel",
+        "position": "F",
+        "jersey": 9
+      },
+      {
+        "player_id": "p037",
+        "name": "Rafi Moss",
+        "team_id": "t-kestrel",
+        "position": "C",
+        "jersey": 12
+      },
+      {
+        "player_id": "p038",
+        "name": "Vik Jones",
+        "team_id": "t-kestrel",
+        "position": "G",
+        "jersey": 15
+      },
+      {
+        "player_id": "p039",
+        "name": "Rafi Perez",
+        "team_id": "t-kestrel",
+        "position": "G",
+        "jersey": 15
+      },
+      {
+        "player_id": "p040",
+        "name": "Marco Nash",
+        "team_id": "t-kestrel",
+        "position": "F",
+        "jersey": 18
+      },
+      {
+        "player_id": "p041",
+        "name": "Gia Jones",
+        "team_id": "t-otter",
+        "position": "G",
+        "jersey": 5
+      },
+      {
+        "player_id": "p042",
+        "name": "Ivy Adler",
+        "team_id": "t-otter",
+        "position": "G",
+        "jersey": 5
+      },
+      {
+        "player_id": "p043",
+        "name": "Ben Ellis",
+        "team_id": "t-otter",
+        "position": "F",
+        "jersey": 8
+      },
+      {
+        "player_id": "p044",
+        "name": "Uma Ortiz",
+        "team_id": "t-otter",
+        "position": "F",
+        "jersey": 11
+      },
+      {
+        "player_id": "p045",
+        "name": "Lila Grant",
+        "team_id": "t-otter",
+        "position": "C",
+        "jersey": 11
+      },
+      {
+        "player_id": "p046",
+        "name": "Ivy Perez",
+        "team_id": "t-otter",
+        "position": "G",
+        "jersey": 14
+      },
+      {
+        "player_id": "p047",
+        "name": "Omar Perez",
+        "team_id": "t-otter",
+        "position": "G",
+        "jersey": 17
+      },
+      {
+        "player_id": "p048",
+        "name": "Nina Boone",
+        "team_id": "t-otter",
+        "position": "F",
+        "jersey": 17
+      }
+    ],
+    "games": [
+      {
+        "game_id": "g001",
+        "date": "2025-02-02",
+        "home_id": "t-harbor",
+        "away_id": "t-pine",
+        "home_score": 96,
+        "away_score": 98
+      },
+      {
+        "game_id": "g002",
+        "date": "2025-03-03",
+        "home_id": "t-pine",
+        "away_id": "t-harbor",
+        "home_score": 88,
+        "away_score": 86
+      },
+      {
+        "game_id": "g003",
+        "date": "2025-01-04",
+        "home_id": "t-harbor",
+        "away_id": "t-cedar",
+        "home_score": 86,
+        "away_score": 111
+      },
+      {
+        "game_id": "g004",
+        "date": "2025-02-05",
+        "home_id": "t-cedar",
+        "away_id": "t-harbor",
+        "home_score": 114,
+        "away_score": 91
+      },
+      {
+        "game_id": "g005",
+        "date": "2025-03-06",
+        "home_id": "t-harbor",
+        "away_id": "t-ridge",
+        "home_score": 101,
+        "away_score": 110
+      },
+      {
+        "game_id": "g006",
+        "date": "2025-01-07",
+        "home_id": "t-ridge",
+        "away_id": "t-harbor",
+        "home_score": 87,
+        "away_score": 92
+      },
+      {
+        "game_id": "g007",
+        "date": "2025-02-08",
+        "home_id": "t-harbor",
+        "away_id": "t-kestrel",
+        "home_score": 104,
+        "away_score": 80
+      },
+      {
+        "game_id": "g008",
+        "date": "2025-03-09",
+        "home_id": "t-kestrel",
+        "away_id": "t-harbor",
+        "home_score": 79,
+        "away_score": 85
+      },
+      {
+        "game_id": "g009",
+        "date": "2025-01-10",
+        "home_id": "t-harbor",
+        "away_id": "t-otter",
+        "home_score": 101,
+        "away_score": 100
+      },
+      {
+        "game_id": "g010",
+        "date": "2025-02-11",
+        "home_id": "t-otter",
+        "away_id": "t-harbor",
+        "home_score": 99,
+        "away_score": 115
+      },
+      {
+        "game_id": "g011",
+        "date": "2025-03-12",
+        "home_id": "t-pine",
+        "away_id": "t-cedar",
+        "home_score": 98,
+        "away_score": 116
+      },
+      {
+        "game_id": "g012",
+        "date": "2025-01-13",
+        "home_id": "t-cedar",
+        "away_id": "t-pine",
+        "home_score": 91,
+        "away_score": 79
+      },
+      {
+        "game_id": "g013",
+        "date": "2025-02-14",
+        "home_id": "t-pine",
+        "away_id": "t-ridge",
+        "home_score": 112,
+        "away_score": 83
+      },
+      {
+        "game_id": "g014",
+        "date": "2025-03-15",
+        "home_id": "t-ridge",
+        "away_id": "t-pine",
+        "home_score": 105,
+        "away_score": 79
+      },
+      {
+        "game_id": "g015",
+        "date": "2025-01-16",
+        "home_id": "t-pine",
+        "away_id": "t-kestrel",
+        "home_score": 86,
+        "away_score": 79
+      },
+      {
+        "game_id": "g016",
+        "date": "2025-02-17",
+        "home_id": "t-kestrel",
+        "away_id": "t-pine",
+        "home_score": 115,
+        "away_score": 79
+      },
+      {
+        "game_id": "g017",
+        "date": "2025-03-18",
+        "home_id": "t-pine",
+        "away_id": "t-otter",
+        "home_score": 94,
+        "away_score": 82
+      },
+      {
+        "game_id": "g018",
+        "date": "2025-01-19",
+        "home_id": "t-otter",
+        "away_id": "t-pine",
+        "home_score": 78,
+        "away_score": 102
+      },
+      {
+        "game_id": "g019",
+        "date": "2025-02-20",
+        "home_id": "t-cedar",
+        "away_id": "t-ridge",
+        "home_score": 78,
+        "away_score": 106
+      },
+      {
+        "game_id": "g020",
+        "date": "2025-03-21",
+        "home_id": "t-ridge",
+        "away_id": "t-cedar",
+        "home_score": 80,
+        "away_score": 117
+      },
+      {
+        "game_id": "g021",
+        "date": "2025-01-22",
+        "home_id": "t-cedar",
+        "away_id": "t-kestrel",
+        "home_score": 101,
+        "away_score": 79
+      },
+      {
+        "game_id": "g022",
+        "date": "2025-02-23",
+        "home_id": "t-kestrel",
+        "away_id": "t-cedar",
+        "home_score": 104,
+        "away_score": 89
+      },
+      {
+        "game_id": "g023",
+        "date": "2025-03-24",
+        "home_id": "t-cedar",
+        "away_id": "t-otter",
+        "home_score": 85,
+        "away_score": 116
+      },
+      {
+        "game_id": "g024",
+        "date": "2025-01-25",
+        "home_id": "t-otter",
+        "away_id": "t-cedar",
+        "home_score": 91,
+        "away_score": 81
+      },
+      {
+        "game_id": "g025",
+        "date": "2025-02-26",
+        "home_id": "t-ridge",
+        "away_id": "t-kestrel",
+        "home_score": 119,
+        "away_score": 118
+      },
+      {
+        "game_id": "g026",
+        "date": "2025-03-27",
+        "home_id": "t-kestrel",
+        "away_id": "t-ridge",
+        "home_score": 85,
+        "away_score": 102
+      },
+      {
+        "game_id": "g027",
+        "date": "2025-01-01",
+        "home_id": "t-ridge",
+        "away_id": "t-otter",
+        "home_score": 118,
+        "away_score": 98
+      },
+      {
+        "game_id": "g028",
+        "date": "2025-02-02",
+        "home_id": "t-otter",
+        "away_id": "t-ridge",
+        "home_score": 91,
+        "away_score": 95
+      },
+      {
+        "game_id": "g029",
+        "date": "2025-03-03",
+        "home_id": "t-kestrel",
+        "away_id": "t-otter",
+        "home_score": 107,
+        "away_score": 80
+      },
+      {
+        "game_id": "g030",
+        "date": "2025-01-04",
+        "home_id": "t-otter",
+        "away_id": "t-kestrel",
+        "home_score": 103,
+        "away_score": 113
+      }
+    ]
+  },
+  "documents": [
+    {
+      "doc_id": "doc-handbook",
+      "title": "CRAL league handbook",
+      "text": "The Cedar Ridge Athletic League (CRAL) was founded in 2011 by commissioner Dana Holt. The championship trophy is the Holt Cup. The 2025 season has 6 teams and 30 regular-season games. Official statistics live in the league database. Narrative notes live in these documents. If two documents disagree on a personnel move, the handbook says to treat the claim as unresolved."
+    },
+    {
+      "doc_id": "doc-injuries",
+      "title": "CRAL injury bulletin",
+      "text": "Soren Perez (p004) is out for the season with a left knee sprain. No other season-ending injuries are listed. Game-time decisions are not tracked in this bulletin."
+    },
+    {
+      "doc_id": "doc-trades-official",
+      "title": "CRAL official trade wire",
+      "text": "Official: Vik Kerr (p011) was traded to the Cedar Hawks. The league office recorded the move on 12 March 2025. The player database roster was not rewritten after the trade."
+    },
+    {
+      "doc_id": "doc-trades-rumor",
+      "title": "Northbridge beat rumor sheet",
+      "text": "Rumor: Vik Kerr (p011) is joining the Northbridge Kestrels, according to an unnamed scout. This sheet is not a league-office record."
+    },
+    {
+      "doc_id": "doc-awards",
+      "title": "CRAL 2025 award notes",
+      "text": "The scoring leader after the generated regular season is Cora Jones with 292 points. The rebound leader is Rafi Moss. The Holt Cup favorite on wins is the Ridge Bears with 7 wins. Confirm counting stats in SQL before citing a total."
+    },
+    {
+      "doc_id": "doc-arenas",
+      "title": "CRAL arena notes",
+      "text": "Ellis Pier Arena in Port Ellis seats 11200 and hosts the Harbor Owls. Cedar Bowl in Northridge seats 9800 and hosts the Pine Foxes. Millstone Yard in Millstone seats 10450 and hosts the Cedar Hawks. Highvale Fieldhouse in Highvale seats 8700 and hosts the Ridge Bears. Cole Pavilion in Northbridge seats 12100 and hosts the Northbridge Kestrels. Westmill Dock in Westmill seats 7600 and hosts the Millstone Otters."
+    },
+    {
+      "doc_id": "doc-t-harbor",
+      "title": "Harbor Owls team notes",
+      "text": "The Harbor Owls play in Port Ellis. Head coach: Mira Chen. Home arena: Ellis Pier Arena, capacity 11200. Roster: Drew Kerr (p001, G, #4), Quinn Diaz (p002, G, #7), Hugo Nash (p003, F, #7), Soren Perez (p004, F, #10), Soren Ortiz (p005, C, #13), Hugo Adler (p006, G, #13), Tess Cho (p007, G, #16), Drew Jones (p008, F, #19)."
+    },
+    {
+      "doc_id": "doc-t-pine",
+      "title": "Pine Foxes team notes",
+      "text": "The Pine Foxes play in Northridge. Head coach: Owen Blake. Home arena: Cedar Bowl, capacity 9800. Roster: Drew Ortiz (p009, G, #3), Ada Perez (p010, G, #6), Vik Kerr (p011, F, #9), Gia Moss (p012, F, #9), Ivy Lang (p013, C, #12), Lila Moss (p014, G, #15), Yuri Cho (p015, G, #15), Yuri Kerr (p016, F, #18)."
+    },
+    {
+      "doc_id": "doc-t-cedar",
+      "title": "Cedar Hawks team notes",
+      "text": "The Cedar Hawks play in Millstone. Head coach: Priya Shah. Home arena: Millstone Yard, capacity 10450. Roster: Cora Jones (p017, G, #5), Jules Ortiz (p018, G, #5), Elena Jones (p019, F, #8), Ada Lang (p020, F, #11), Lila Ortiz (p021, C, #11), Nina Cho (p022, G, #14), Marco Perez (p023, G, #17), Drew Nash (p024, F, #17)."
+    },
+    {
+      "doc_id": "doc-t-ridge",
+      "title": "Ridge Bears team notes",
+      "text": "The Ridge Bears play in Highvale. Head coach: Luis Ortega. Home arena: Highvale Fieldhouse, capacity 8700. Roster: Quinn Perez (p025, G, #4), Marco Ibarra (p026, G, #7), Nina Perez (p027, F, #7), Quinn Adler (p028, F, #10), Soren Hale (p029, C, #13), Elena Boone (p030, G, #13), Willa Diaz (p031, G, #16), Willa Nash (p032, F, #19)."
+    },
+    {
+      "doc_id": "doc-t-kestrel",
+      "title": "Northbridge Kestrels team notes",
+      "text": "The Northbridge Kestrels play in Northbridge. Head coach: Amira Cole. Home arena: Cole Pavilion, capacity 12100. Roster: Pia Ellis (p033, G, #3), Pia Hale (p034, G, #6), Vik Perez (p035, F, #9), Willa Ibarra (p036, F, #9), Rafi Moss (p037, C, #12), Vik Jones (p038, G, #15), Rafi Perez (p039, G, #15), Marco Nash (p040, F, #18)."
+    },
+    {
+      "doc_id": "doc-t-otter",
+      "title": "Millstone Otters team notes",
+      "text": "The Millstone Otters play in Westmill. Head coach: Jonah Peck. Home arena: Westmill Dock, capacity 7600. Roster: Gia Jones (p041, G, #5), Ivy Adler (p042, G, #5), Ben Ellis (p043, F, #8), Uma Ortiz (p044, F, #11), Lila Grant (p045, C, #11), Ivy Perez (p046, G, #14), Omar Perez (p047, G, #17), Nina Boone (p048, F, #17)."
+    }
+  ]
+}

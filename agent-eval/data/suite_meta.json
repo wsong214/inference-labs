@@ -1,0 +1,13 @@
+{
+  "seed": 2026,
+  "n_tasks": 168,
+  "categories": {
+    "lookup": 24,
+    "multihop": 24,
+    "sql": 24,
+    "clarify": 24,
+    "abstain": 24,
+    "tool_failure": 24,
+    "cascade": 24
+  }
+}

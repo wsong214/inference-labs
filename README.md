@@ -22,6 +22,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[Lab 3 post-training](post-training/README.md)** (`post-training`) asks whether DPO after a short LoRA SFT run on Qwen2.5-7B improves instruction following and reasoning, or mainly changes length and polish. Run CPU prep and Modal commands from `post-training`.
 
+**[Lab 4 Agent Eval](agent-eval/README.md)** (`agent-eval`) measures whether verifier-plus-retry beats a compute-matched tool agent on a frozen 168-task suite. CPU tests run from `agent-eval`; GPU eval is a Modal L40S job.
+
 ## Tests
 
 From each project directory:
@@ -59,6 +61,10 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 cd ../post-training
 python -m pip install -r requirements.txt
 python -m unittest tests.test_offline -v
+
+cd ../agent-eval
+python -m pip install -r requirements.txt
+PYTHONPATH=. python -m pytest -q
 ```
 
 ## License

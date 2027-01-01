@@ -1,0 +1,56 @@
+{
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+  "vllm": "0.11.2",
+  "vllm_flags": [
+    "--revision 4da05a8edb55c6046cce958586c33b61da07bb79",
+    "--quantization awq",
+    "--dtype float16",
+    "--max-model-len 8192",
+    "--gpu-memory-utilization 0.9",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser hermes",
+    "--reasoning-parser qwen3",
+    "--enable-prefix-caching",
+    "--max-num-seqs 8",
+    "--disable-log-requests"
+  ],
+  "mock": false,
+  "n_tasks": 4,
+  "injection": false,
+  "concurrency": 8,
+  "wall_s": 3.182235953000003,
+  "extra_token_budget": null,
+  "planned_mde_q25": 0.700446286306095,
+  "policies": {
+    "react": {
+      "n": 4,
+      "successes": 1,
+      "success_rate": 0.25,
+      "mean_tokens": 1418.5,
+      "mean_latency_s": 2.9916590454999934,
+      "mean_steps": 2.0,
+      "tool_calls": 4,
+      "invalid_tool_rate": 0.0,
+      "unnecessary_tool_tasks": 0,
+      "cost_usd": 0.0021559410505777774,
+      "cost_per_success_usd": 0.0021559410505777774,
+      "by_category": {
+        "lookup": {
+          "n": 4,
+          "success_rate": 0.25
+        }
+      },
+      "abstention": {
+        "precision": null,
+        "recall": null,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "citation_rate": 1.0,
+      "wall_s": 3.1808966319999996
+    }
+  },
+  "paired": {}
+}

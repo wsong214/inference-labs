@@ -1,0 +1,30 @@
+{
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+  "flags": [
+    "--revision 4da05a8edb55c6046cce958586c33b61da07bb79",
+    "--quantization awq",
+    "--dtype float16",
+    "--max-model-len 8192",
+    "--gpu-memory-utilization 0.9",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser hermes",
+    "--reasoning-parser qwen3",
+    "--enable-prefix-caching",
+    "--max-num-seqs 8",
+    "--disable-log-requests"
+  ],
+  "concurrency": 8,
+  "max_model_len": 8192,
+  "kv_log": {
+    "lines": [
+      "\u001b[1;36m(EngineCore_DP0 pid=82)\u001b[0;0m INFO 12-31 17:43:15 [gpu_worker.py:359] Available KV cache memory: 33.06 GiB",
+      "\u001b[1;36m(EngineCore_DP0 pid=82)\u001b[0;0m INFO 12-31 17:43:15 [kv_cache_utils.py:1229] GPU KV cache size: 240,736 tokens",
+      "\u001b[1;36m(EngineCore_DP0 pid=82)\u001b[0;0m INFO 12-31 17:43:15 [kv_cache_utils.py:1234] Maximum concurrency for 8,192 tokens per request: 29.39x"
+    ],
+    "max_concurrency": 29.39
+  },
+  "cold_start_s": 126.09140372276306,
+  "planning_concurrency": 8,
+  "fallback_concurrency": 4
+}
