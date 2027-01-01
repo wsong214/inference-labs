@@ -1,0 +1,22 @@
+{
+  "seed": 2026,
+  "gsm8k": {
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "config": "main",
+    "split": "test",
+    "n": 500,
+    "file": "gsm8k_500.jsonl",
+    "item_ids_sha256": "17f995db0d1948096ec852e8e648237cc9fdec3334995f44a53f9cda706b314a"
+  },
+  "mmlu": {
+    "dataset": "cais/mmlu",
+    "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+    "config": "all",
+    "split": "test",
+    "n": 1000,
+    "stratified_subjects": 57,
+    "file": "mmlu_1000.jsonl",
+    "item_ids_sha256": "c89f107dc691e5243c225eef559cbbb259e84f8400236099b4a72d1a7326daf7"
+  }
+}
