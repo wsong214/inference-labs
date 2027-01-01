@@ -1,0 +1,9 @@
+.venv/
+.venv-modal/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runs/
+hf_cache/
+*.log
+data/*.arrow

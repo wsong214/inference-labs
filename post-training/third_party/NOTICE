@@ -1,0 +1,6 @@
+instruction_following_eval/ is vendored from Google Research IFEval
+(https://github.com/google-research/google-research/tree/master/instruction_following_eval)
+and is licensed under Apache License 2.0.
+
+nltk_data/tokenizers/punkt_tab is NLTK punkt tab data, used only so IFEval
+sentence splitting works offline.

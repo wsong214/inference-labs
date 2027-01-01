@@ -20,6 +20,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[INT8 KV Kernels](int8-kv-kernels/README.md)** (`int8-kv-kernels`) asks whether a Triton decode kernel can keep INT8 KV in registers instead of rewriting the cache as FP16. CPU tests run from `int8-kv-kernels`. L40S numbers from 31 Dec 2026 are in `int8-kv-kernels/writeup.md`.
 
+**[Lab 3 post-training](post-training/README.md)** (`post-training`) asks whether DPO after a short LoRA SFT run on Qwen2.5-7B improves instruction following and reasoning, or mainly changes length and polish. Run CPU prep and Modal commands from `post-training`.
+
 ## Tests
 
 From each project directory:
@@ -53,6 +55,10 @@ cd ../int8-kv-kernels
 python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install transformers==4.51.3 numpy
 PYTHONPATH=src python -m unittest discover -s tests -v
+
+cd ../post-training
+python -m pip install -r requirements.txt
+python -m unittest tests.test_offline -v
 ```
 
 ## License
