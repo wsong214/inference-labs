@@ -1,0 +1,22 @@
+{
+ "requested_quantization": "bf16",
+ "effective_quantization": null,
+ "packed_kernel_verified": false,
+ "matching_cuda_kernels": [],
+ "vllm": "0.31.0",
+ "torch": "2.13.0+cu130",
+ "gpu": "NVIDIA L40S",
+ "options": {
+  "dtype": "bfloat16",
+  "enforce_eager": true,
+  "max_model_len": 4096,
+  "max_num_seqs": 32,
+  "gpu_memory_utilization": 0.8,
+  "enable_prefix_caching": false,
+  "seed": 0,
+  "tensor_parallel_size": 1
+ },
+ "device_total_bytes": 47719186432,
+ "device_used_bytes_after_engine_load": 38176030720,
+ "chat_tokens_sha256": "e4bfc7dd8269d6ec798020afd01e4bd1f1fed6227237047d51d27ec4cac9291b"
+}

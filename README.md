@@ -1,10 +1,12 @@
 # inference-labs
 
-Four independent inference experiments. Each project lives in its own directory, keeps its own dependencies, and is meant to be run from that directory. Use a separate virtualenv per project. There is no shared root `requirements.txt`.
+Five independent inference experiments. Each project lives in its own directory, keeps its own dependencies, and is meant to be run from that directory. Use a separate virtualenv per project. There is no shared root `requirements.txt`.
 
 GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run without a GPU.
 
 ## Projects
+
+**[Calibration Transfer](calibration-transfer/README.md)** (`calibration-transfer`) tests whether a new checkpoint can reuse quantization state fitted on an earlier one. Run the offline synthetic experiment from `calibration-transfer`.
 
 **[KV Cache](kv-cache/README.md)** (`kv-cache`) compares eviction and INT8 KV storage at the same memory budget on Qwen2.5-0.5B-Instruct. Run Colab, local, or Modal commands from `kv-cache`.
 
@@ -34,6 +36,10 @@ pytest -q lab/tests
 cd ../speculative-decoding
 python -m pip install -r requirements.txt
 python -m unittest tests.test_offline
+
+cd ../calibration-transfer
+python -m pip install -r requirements-test.txt
+python -m pytest -q
 ```
 
 ## License

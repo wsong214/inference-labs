@@ -1,0 +1,23 @@
+{
+ "priority": 1,
+ "target": {
+  "name": "rlvr",
+  "repo": "allenai/Llama-3.1-Tulu-3-8B",
+  "revision": "666943798adbde0b1aff34626007e26986a3c107"
+ },
+ "donor": {
+  "name": "base",
+  "repo": "unsloth/Meta-Llama-3.1-8B",
+  "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc"
+ },
+ "source_hash": "4b8b85fb1f920f00",
+ "completed": [
+  "bf16",
+  "fp8-native",
+  "fp8-transfer",
+  "awq-native",
+  "awq-transfer"
+ ],
+ "status": "complete",
+ "gpu_seconds_budget": 2600
+}

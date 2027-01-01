@@ -1,0 +1,116 @@
+{
+ "run_id": "p4b",
+ "spec": {
+  "stage": "p4b",
+  "target": "think",
+  "sources": [
+   "base"
+  ],
+  "checkpoints": [
+   {
+    "name": "base",
+    "repo": "allenai/Olmo-3-1025-7B",
+    "revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f"
+   },
+   {
+    "name": "think",
+    "repo": "allenai/Olmo-3-7B-Think",
+    "revision": "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   }
+  ],
+  "methods": [
+   {
+    "name": "fp8_static",
+    "kind": "w8a8",
+    "bits": 8,
+    "group_size": 128,
+    "n_grid": 20,
+    "search_tokens": 2048,
+    "scale_o_proj": false,
+    "fmt": "fp8",
+    "smooth_alpha": null,
+    "smooth_groups": [
+     "qkv",
+     "gate_up"
+    ],
+    "weight_granularity": "tensor",
+    "observer": "max",
+    "damp": 0.01
+   }
+  ],
+  "n_fits": 2,
+  "batch_tokens": 8192,
+  "dtype": "bfloat16",
+  "seed": 0,
+  "eval_domains": [
+   "math",
+   "chat"
+  ],
+  "cross_domain": false
+ },
+ "stage": "p4b",
+ "spec_hash": "3562b093feb7f4fc",
+ "source_hash": "424834906074cbf8",
+ "data_sha256": "58b7623b2b784f61f8998526c632908ecfbf0aa92676643ed2a421abf678015e",
+ "eval_ids_sha256": "0355e4e144447246",
+ "data_path": "olmo_p4_data.json",
+ "n_eval": 128,
+ "n_fits": 2,
+ "simulated_quantization": true,
+ "completed": [
+  "p4b__shift__base",
+  "p4b__nocal__fp8_static",
+  "p4b__native__fp8_static__think__f0",
+  "p4b__native__fp8_static__think__f1",
+  "p4b__selfcheck__fp8_static__think__f0",
+  "p4b__corrupt__fp8_static__think__f0",
+  "p4b__transfer__fp8_static__base__f0",
+  "p4b__transfer__fp8_static__base__f1"
+ ],
+ "failed": [],
+ "env": {
+  "python": "3.12.16",
+  "torch": "2.7.1+cu126",
+  "transformers": "5.14.1",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA L40S",
+  "architecture": "Olmo3ForCausalLM",
+  "layer_types": [
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention"
+  ]
+ },
+ "status": "complete",
+ "elapsed": 276.1616406440735
+}

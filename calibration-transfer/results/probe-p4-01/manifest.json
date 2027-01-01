@@ -1,0 +1,11 @@
+{
+ "run_id": "probe-p4-01",
+ "stage": "p4",
+ "statuses": {
+  "p4a": "complete",
+  "p4b": "complete",
+  "p4c": "complete"
+ },
+ "elapsed": 1102.0239152908325,
+ "status": "complete"
+}

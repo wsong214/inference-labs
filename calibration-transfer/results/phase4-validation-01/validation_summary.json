@@ -1,0 +1,245 @@
+{
+  "conditions": [
+    {
+      "stage": 1,
+      "condition": "bf16",
+      "prep_seconds": 0.0,
+      "kernel_verified": false,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.79,
+          "agreement": 1.0,
+          "correctness_agreement": 1.0,
+          "truncated": 3
+        },
+        "ifeval": {
+          "count": 200,
+          "accuracy": 0.775,
+          "agreement": 1.0,
+          "correctness_agreement": 1.0,
+          "truncated": 34
+        }
+      },
+      "summary": "stage-1/a02/summary.json"
+    },
+    {
+      "stage": 1,
+      "condition": "native",
+      "prep_seconds": 13.787022981000007,
+      "kernel_verified": true,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.76,
+          "agreement": 0.835,
+          "correctness_agreement": 0.84,
+          "truncated": 7
+        },
+        "ifeval": {
+          "count": 200,
+          "accuracy": 0.745,
+          "agreement": 0.895,
+          "correctness_agreement": 0.92,
+          "truncated": 33
+        }
+      },
+      "summary": "stage-1/a02/summary.json"
+    },
+    {
+      "stage": 1,
+      "condition": "transfer",
+      "prep_seconds": 6.788809348000086,
+      "kernel_verified": true,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.785,
+          "agreement": 0.815,
+          "correctness_agreement": 0.845,
+          "truncated": 5
+        },
+        "ifeval": {
+          "count": 200,
+          "accuracy": 0.735,
+          "agreement": 0.91,
+          "correctness_agreement": 0.93,
+          "truncated": 31
+        }
+      },
+      "summary": "stage-1/a02/summary.json"
+    },
+    {
+      "stage": 2,
+      "condition": "native",
+      "prep_seconds": 41.604439715999995,
+      "kernel_verified": true,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.72,
+          "agreement": 0.81,
+          "correctness_agreement": 0.82,
+          "truncated": 4
+        },
+        "ifeval": {
+          "count": 200,
+          "accuracy": 0.78,
+          "agreement": 0.875,
+          "correctness_agreement": 0.885,
+          "truncated": 35
+        }
+      },
+      "summary": "stage-2/a01/summary.json"
+    },
+    {
+      "stage": 2,
+      "condition": "transfer",
+      "prep_seconds": 5.215919630999991,
+      "kernel_verified": true,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.77,
+          "agreement": 0.775,
+          "correctness_agreement": 0.79,
+          "truncated": 6
+        },
+        "ifeval": {
+          "count": 200,
+          "accuracy": 0.755,
+          "agreement": 0.825,
+          "correctness_agreement": 0.86,
+          "truncated": 38
+        }
+      },
+      "summary": "stage-2/a01/summary.json"
+    },
+    {
+      "stage": 3,
+      "condition": "bf16",
+      "prep_seconds": 0.0,
+      "kernel_verified": false,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.365,
+          "agreement": 1.0,
+          "correctness_agreement": 1.0,
+          "truncated": 49
+        }
+      },
+      "summary": "stage-3/a02/summary.json",
+      "boxed_numeric_sensitivity": {
+        "accuracy": 0.825,
+        "agreement": 1.0,
+        "unparsed": 30
+      }
+    },
+    {
+      "stage": 3,
+      "condition": "native",
+      "prep_seconds": 13.681706168000005,
+      "kernel_verified": true,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.38,
+          "agreement": 0.655,
+          "correctness_agreement": 0.665,
+          "truncated": 54
+        }
+      },
+      "summary": "stage-3/a02/summary.json",
+      "boxed_numeric_sensitivity": {
+        "accuracy": 0.86,
+        "agreement": 0.875,
+        "unparsed": 25
+      }
+    },
+    {
+      "stage": 3,
+      "condition": "transfer",
+      "prep_seconds": 7.182862277999902,
+      "kernel_verified": true,
+      "metrics": {
+        "gsm8k": {
+          "count": 200,
+          "accuracy": 0.415,
+          "agreement": 0.645,
+          "correctness_agreement": 0.66,
+          "truncated": 49
+        }
+      },
+      "summary": "stage-3/a02/summary.json",
+      "boxed_numeric_sensitivity": {
+        "accuracy": 0.86,
+        "agreement": 0.875,
+        "unparsed": 25
+      }
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "stage": 1,
+      "task": "gsm8k",
+      "n": 200,
+      "transfer_minus_native": 0.025,
+      "paired_prompt_bootstrap_95": [
+        -0.025,
+        0.075
+      ],
+      "native_only_correct": 10,
+      "transfer_only_correct": 15
+    },
+    {
+      "stage": 1,
+      "task": "ifeval",
+      "n": 200,
+      "transfer_minus_native": -0.01,
+      "paired_prompt_bootstrap_95": [
+        -0.05,
+        0.03
+      ],
+      "native_only_correct": 9,
+      "transfer_only_correct": 7
+    },
+    {
+      "stage": 2,
+      "task": "gsm8k",
+      "n": 200,
+      "transfer_minus_native": 0.05,
+      "paired_prompt_bootstrap_95": [
+        -0.01,
+        0.11
+      ],
+      "native_only_correct": 15,
+      "transfer_only_correct": 25
+    },
+    {
+      "stage": 2,
+      "task": "ifeval",
+      "n": 200,
+      "transfer_minus_native": -0.025,
+      "paired_prompt_bootstrap_95": [
+        -0.06,
+        0.01
+      ],
+      "native_only_correct": 10,
+      "transfer_only_correct": 5
+    },
+    {
+      "stage": 3,
+      "task": "gsm8k",
+      "n": 200,
+      "transfer_minus_native": 0.035,
+      "paired_prompt_bootstrap_95": [
+        -0.045,
+        0.115
+      ],
+      "native_only_correct": 30,
+      "transfer_only_correct": 37
+    }
+  ],
+  "bootstrap_scope": "prompt variation conditional on the single calibration fit"
+}

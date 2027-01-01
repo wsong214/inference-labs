@@ -1,0 +1,73 @@
+{
+  "gsm8k_agreement_rule": "Exact equality of parsed answers, including two unparsed answers.",
+  "gsm8k_prompt_count": 1319,
+  "gsm8k_both_unparsed": {
+    "fp8-native": 91,
+    "fp8-transfer": 85,
+    "awq-native": 84,
+    "awq-transfer": 82
+  },
+  "timing": [
+    {
+      "calibration_s": 0.0,
+      "condition": "bf16",
+      "current_prep_s": 0.0,
+      "donor_calibration_s": 0.0,
+      "packing_s": 0.0,
+      "target_calibrated": false,
+      "transform_s": 0.0
+    },
+    {
+      "calibration_s": 5.738451259000016,
+      "checkpoint_source": "phase4-validation-01/stage-1/a02/native/checkpoint",
+      "checkpoint_tensor_bytes": 9081333504,
+      "condition": "fp8-native",
+      "current_prep_s": 0.0,
+      "packing_s": 6.056932017999998,
+      "prep_reused": true,
+      "target_calibrated": true,
+      "transform_s": 1.9916397039999936
+    },
+    {
+      "calibration_s": 0.0,
+      "checkpoint_source": "phase4-validation-01/stage-1/a02/transfer/checkpoint",
+      "checkpoint_tensor_bytes": 9081333504,
+      "condition": "fp8-transfer",
+      "current_prep_s": 0.0,
+      "donor_state": "probe-p1-01/cache/base__fp8_static__f0.pt",
+      "donor_state_sha256": "6df6369990046827744f27264e485a1c93d1b10fee91d247a925bff794215e9e",
+      "packing_s": 4.926786952000043,
+      "prep_reused": true,
+      "target_calibrated": false,
+      "transform_s": 1.862022396000043
+    },
+    {
+      "calibration_s": 36.346258121000005,
+      "checkpoint_source": "phase4-validation-01/stage-2/a01/native/checkpoint",
+      "checkpoint_tensor_bytes": 5727985664,
+      "condition": "awq-native",
+      "current_prep_s": 0.0,
+      "packing_s": 3.128675245999993,
+      "prep_reused": true,
+      "target_calibrated": true,
+      "transform_s": 2.129506348999996
+    },
+    {
+      "calibration_s": 0.0,
+      "checkpoint_source": "phase4-validation-01/stage-2/a01/transfer/checkpoint",
+      "checkpoint_tensor_bytes": 5727985664,
+      "condition": "awq-transfer",
+      "current_prep_s": 0.0,
+      "donor_state": "pilot-01/cache/base__awq_w4__f0.pt",
+      "donor_state_sha256": "8942e5d85633f1db18b80b7000756a593b75dc3e7b5798ebfc8b1332d209db2e",
+      "packing_s": 3.236694491999998,
+      "prep_reused": true,
+      "target_calibrated": false,
+      "transform_s": 1.9792251389999933
+    }
+  ],
+  "sources": [
+    "phase4-final-02/p1/<condition>/predictions.jsonl",
+    "phase4-final-02/p1/timing.jsonl"
+  ]
+}

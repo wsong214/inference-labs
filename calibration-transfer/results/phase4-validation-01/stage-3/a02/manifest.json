@@ -1,0 +1,23 @@
+{
+ "stage": 3,
+ "attempt": "a02",
+ "status": "complete",
+ "method": "fp8",
+ "target": {
+  "name": "think",
+  "repo": "allenai/Olmo-3-7B-Think",
+  "revision": "d97e442d7cc678210054dbcc9b440894d62c89a4"
+ },
+ "donor": {
+  "name": "base",
+  "repo": "allenai/Olmo-3-1025-7B",
+  "revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f"
+ },
+ "source_hash": "f164a02332a9f613",
+ "completed": [
+  "bf16",
+  "native",
+  "transfer"
+ ],
+ "resume_from": "a01"
+}

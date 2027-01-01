@@ -1,0 +1,35 @@
+{
+ "requested_quantization": "awq",
+ "effective_quantization": "auto_awq",
+ "packed_kernel_verified": true,
+ "matching_cuda_kernels": [
+  "void marlin::Marlin<1125899906909960l, 1125899906843648l, 1125899906909960l, 1125899906909960l, 128, 1, 4, 8, true, 4, 8, false>(int4 const*, int4 const*, int4*, int4*, int4 const*, float const*, int4 const*, float const*, int4 const*, int, int, int, int, int*, bool, bool, bool, int)",
+  "void marlin::Marlin<1125899906909960l, 1125899906843648l, 1125899906909960l, 1125899906909960l, 128, 2, 4, 8, false, 4, 8, false>(int4 const*, int4 const*, int4*, int4*, int4 const*, float const*, int4 const*, float const*, int4 const*, int, int, int, int, int*, bool, bool, bool, int)",
+  "void marlin::Marlin<1125899906909960l, 1125899906843648l, 1125899906909960l, 1125899906909960l, 128, 4, 4, 8, false, 4, 8, false>(int4 const*, int4 const*, int4*, int4*, int4 const*, float const*, int4 const*, float const*, int4 const*, int, int, int, int, int*, bool, bool, bool, int)",
+  "void marlin::Marlin<1125899906909960l, 1125899906843648l, 1125899906909960l, 1125899906909960l, 256, 1, 8, 8, true, 4, 8, false>(int4 const*, int4 const*, int4*, int4*, int4 const*, float const*, int4 const*, float const*, int4 const*, int, int, int, int, int*, bool, bool, bool, int)",
+  "void marlin::Marlin<1125899906909960l, 1125899906843648l, 1125899906909960l, 1125899906909960l, 256, 2, 16, 4, false, 4, 8, false>(int4 const*, int4 const*, int4*, int4*, int4 const*, float const*, int4 const*, float const*, int4 const*, int, int, int, int, int*, bool, bool, bool, int)",
+  "void marlin::Marlin<1125899906909960l, 1125899906843648l, 1125899906909960l, 1125899906909960l, 256, 4, 16, 4, false, 4, 8, false>(int4 const*, int4 const*, int4*, int4*, int4 const*, float const*, int4 const*, float const*, int4 const*, int, int, int, int, int*, bool, bool, bool, int)"
+ ],
+ "vllm": "0.31.0",
+ "torch": "2.13.0+cu130",
+ "gpu": "NVIDIA L40S",
+ "options": {
+  "dtype": "bfloat16",
+  "enforce_eager": true,
+  "max_model_len": 4096,
+  "max_num_seqs": 32,
+  "gpu_memory_utilization": 0.8,
+  "enable_prefix_caching": false,
+  "seed": 0,
+  "tensor_parallel_size": 1,
+  "quantization": "awq",
+  "profiler_config": {
+   "profiler": "torch",
+   "torch_profiler_dir": "/results/phase4-final-02/p1/awq-native/profile",
+   "torch_profiler_with_stack": false
+  }
+ },
+ "device_total_bytes": 47719186432,
+ "device_used_bytes_after_engine_load": 38220070912,
+ "chat_tokens_sha256": "e4bfc7dd8269d6ec798020afd01e4bd1f1fed6227237047d51d27ec4cac9291b"
+}

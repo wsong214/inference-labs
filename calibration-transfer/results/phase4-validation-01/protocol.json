@@ -1,0 +1,103 @@
+{
+  "source_paths_relative_to_runs": {
+    "timing": [
+      "phase4-validation-01/stage-1/a02/timing.jsonl",
+      "phase4-validation-01/stage-2/a01/timing.jsonl",
+      "phase4-validation-01/stage-3/a02/timing.jsonl"
+    ],
+    "olmo_generation": "phase4-validation-01/stage-3/a02/<condition>/evaluation.json"
+  },
+  "timing": {
+    "stage-1/a02": [
+      {
+        "calibration_s": 0.0,
+        "condition": "bf16",
+        "packing_s": 0.0,
+        "target_calibrated": false,
+        "transform_s": 0.0
+      },
+      {
+        "calibration_s": 5.738451259000016,
+        "checkpoint_tensor_bytes": 9081333504,
+        "condition": "native",
+        "packing_s": 6.056932017999998,
+        "target_calibrated": true,
+        "transform_s": 1.9916397039999936
+      },
+      {
+        "calibration_s": 0.0,
+        "checkpoint_tensor_bytes": 9081333504,
+        "condition": "transfer",
+        "donor_state": "probe-p1-01/cache/base__fp8_static__f0.pt",
+        "donor_state_sha256": "6df6369990046827744f27264e485a1c93d1b10fee91d247a925bff794215e9e",
+        "packing_s": 4.926786952000043,
+        "target_calibrated": false,
+        "transform_s": 1.862022396000043
+      }
+    ],
+    "stage-2/a01": [
+      {
+        "calibration_s": 36.346258121000005,
+        "checkpoint_tensor_bytes": 5727985664,
+        "condition": "native",
+        "packing_s": 3.128675245999993,
+        "target_calibrated": true,
+        "transform_s": 2.129506348999996
+      },
+      {
+        "calibration_s": 0.0,
+        "checkpoint_tensor_bytes": 5727985664,
+        "condition": "transfer",
+        "donor_state": "pilot-01/cache/base__awq_w4__f0.pt",
+        "donor_state_sha256": "8942e5d85633f1db18b80b7000756a593b75dc3e7b5798ebfc8b1332d209db2e",
+        "packing_s": 3.236694491999998,
+        "target_calibrated": false,
+        "transform_s": 1.9792251389999933
+      }
+    ],
+    "stage-3/a02": [
+      {
+        "calibration_s": 0.0,
+        "condition": "bf16",
+        "packing_s": 0.0,
+        "target_calibrated": false,
+        "transform_s": 0.0
+      },
+      {
+        "calibration_s": 6.403957366999975,
+        "checkpoint_tensor_bytes": 8120018688,
+        "condition": "native",
+        "packing_s": 5.268110913999976,
+        "target_calibrated": true,
+        "transform_s": 2.0096378870000535
+      },
+      {
+        "calibration_s": 0.0,
+        "checkpoint_tensor_bytes": 8120018688,
+        "condition": "transfer",
+        "donor_state": "probe-p4-01/p4b/cache/base__fp8_static__f0.pt",
+        "donor_state_sha256": "bd3ce604bf2dd9ca8338fe97ebfbbe9ad893767c1fd53a9dded8d41051f2ef00",
+        "packing_s": 5.142712184999937,
+        "target_calibrated": false,
+        "transform_s": 2.0401500929999656
+      }
+    ]
+  },
+  "olmo_generation": {
+    "bf16": {
+      "seconds": 793.3020884499999,
+      "max_new_tokens": 3072,
+      "n": 200
+    },
+    "native": {
+      "seconds": 671.518332449,
+      "max_new_tokens": 3072,
+      "n": 200
+    },
+    "transfer": {
+      "seconds": 644.543976056,
+      "max_new_tokens": 3072,
+      "n": 200
+    }
+  }
+}

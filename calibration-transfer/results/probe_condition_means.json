@@ -1,0 +1,454 @@
+{
+  "probe-p1-01": {
+    "source": "probe-p1-01/prompts.jsonl",
+    "sha256": "753eb2a6b1fac2c5a0403049a2f9bbd799242770c3c8e864292e5f9181c0dcd5",
+    "conditions": [
+      {
+        "kind": "corrupt",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.19872553081119337
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.011177442351777906
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.011398404739769781
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.011033266166380562
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.011385211086826741
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.012048089482465768
+      },
+      {
+        "kind": "transfer",
+        "source": "sft",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.011780573304080316
+      },
+      {
+        "kind": "transfer",
+        "source": "sft",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.012167017153805524
+      }
+    ]
+  },
+  "probe-p2-01": {
+    "source": "probe-p2-01/prompts.jsonl",
+    "sha256": "b96da170a331a0640b6ada2e686b80cf6d056b4098cc1cc2db36429be416b671",
+    "conditions": [
+      {
+        "kind": "corrupt",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.6319356278506746
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.35880658212567595
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.3693045706235562
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.5345952524896115
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.36101370715876746
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.36403819849866764
+      },
+      {
+        "kind": "transfer",
+        "source": "sft",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.3591796839191319
+      },
+      {
+        "kind": "transfer",
+        "source": "sft",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.366806291584692
+      }
+    ]
+  },
+  "probe-p3-01": {
+    "source": "probe-p3-01/prompts.jsonl",
+    "sha256": "031e65fe4fc1362da3009721f1d9c821603e209ab9f64a06d58d2d82aec3f803",
+    "conditions": [
+      {
+        "kind": "corrupt",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.08280356296856221
+      },
+      {
+        "kind": "corrupt",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.1501128898232258
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.052033470357608705
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 0,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.10027190753672456
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 1,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.048919094881517744
+      },
+      {
+        "kind": "native",
+        "source": "rlvr",
+        "fit": 1,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.10012419079171873
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.07943422565386395
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.1287244509056816
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.051699674630988596
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.10581686937078516
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.05478734521877131
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.10333016200610434
+      }
+    ]
+  },
+  "probe-p4-01/p4a": {
+    "source": "probe-p4-01/p4a/prompts.jsonl",
+    "sha256": "cc45e3a09577fe1a4fef63c945024688e53cdc3a0beb157517ca61db55c0fc80",
+    "conditions": [
+      {
+        "kind": "corrupt",
+        "source": "think",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.035211044717528825
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.02624241784101344
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.02669292974977596
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.03229808311976758
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.02644373404227238
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.026239223504206186
+      }
+    ]
+  },
+  "probe-p4-01/p4b": {
+    "source": "probe-p4-01/p4b/prompts.jsonl",
+    "sha256": "c176de529b90e9a23975c4c187c1ee85e4b28922161c822a02a7628130f0f759",
+    "conditions": [
+      {
+        "kind": "corrupt",
+        "source": "think",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.257658016092048
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.0053558700931700025
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.005181356524465864
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.004888110564669834
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.005394412885407153
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": null,
+        "n_prompts": 128,
+        "mean_kl": 0.0056112363643008555
+      }
+    ]
+  },
+  "probe-p4-01/p4c": {
+    "source": "probe-p4-01/p4c/prompts.jsonl",
+    "sha256": "83b04225910bd962ae04b3e31486d93236e684f2c7c1edcce10d78390605e224",
+    "conditions": [
+      {
+        "kind": "corrupt",
+        "source": "think",
+        "fit": 0,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.024129556123942755
+      },
+      {
+        "kind": "corrupt",
+        "source": "think",
+        "fit": 0,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.04656803716432627
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 0,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.01860619782273218
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 0,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.034531892235187975
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 1,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.017944368287543797
+      },
+      {
+        "kind": "native",
+        "source": "think",
+        "fit": 1,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.034311705700146695
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.020762026331768588
+      },
+      {
+        "kind": "nocal",
+        "source": null,
+        "fit": null,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.0438341444764168
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.01689051175891794
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 0,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.03495832986526542
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": "chat_to_math",
+        "n_prompts": 64,
+        "mean_kl": 0.019531860960486883
+      },
+      {
+        "kind": "transfer",
+        "source": "base",
+        "fit": 1,
+        "tag": "math_to_chat",
+        "n_prompts": 64,
+        "mean_kl": 0.03471276330037079
+      }
+    ]
+  }
+}

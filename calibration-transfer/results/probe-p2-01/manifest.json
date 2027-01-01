@@ -1,0 +1,95 @@
+{
+ "run_id": "probe-p2-01",
+ "spec": {
+  "stage": "p2",
+  "target": "rlvr",
+  "sources": [
+   "sft",
+   "base"
+  ],
+  "checkpoints": [
+   {
+    "name": "base",
+    "repo": "unsloth/Meta-Llama-3.1-8B",
+    "revision": "e9a141a2091ea561b96483212645a2a05e6f99fc"
+   },
+   {
+    "name": "sft",
+    "repo": "allenai/Llama-3.1-Tulu-3-8B-SFT",
+    "revision": "f2a0b46b0cfda21003c6141b1ff837b7e165524d"
+   },
+   {
+    "name": "dpo",
+    "repo": "allenai/Llama-3.1-Tulu-3-8B-DPO",
+    "revision": "a7beb67e33ffd01cc87ac3b46cadc1000985b8db"
+   },
+   {
+    "name": "rlvr",
+    "repo": "allenai/Llama-3.1-Tulu-3-8B",
+    "revision": "666943798adbde0b1aff34626007e26986a3c107"
+   }
+  ],
+  "methods": [
+   {
+    "name": "awq_w3",
+    "kind": "awq",
+    "bits": 3,
+    "group_size": 128,
+    "n_grid": 20,
+    "search_tokens": 2048,
+    "scale_o_proj": false,
+    "fmt": "int8",
+    "smooth_alpha": 0.5,
+    "smooth_groups": [
+     "qkv",
+     "gate_up"
+    ],
+    "weight_granularity": "channel",
+    "observer": "max",
+    "damp": 0.01
+   }
+  ],
+  "n_fits": 2,
+  "batch_tokens": 8192,
+  "dtype": "bfloat16",
+  "seed": 0,
+  "eval_domains": [
+   "math",
+   "chat"
+  ],
+  "cross_domain": false
+ },
+ "stage": "p2",
+ "spec_hash": "ebe1c36251263475",
+ "source_hash": "826013838ca372c7",
+ "data_sha256": "31bf6df3ecd44a837b253611d9faaa8ee8a452164ba154f7c8e81d2bfadb62c9",
+ "eval_ids_sha256": "0355e4e144447246",
+ "data_path": "pilot_data.json",
+ "n_eval": 128,
+ "n_fits": 2,
+ "simulated_quantization": true,
+ "completed": [
+  "p2__shift__sft",
+  "p2__shift__base",
+  "p2__nocal__awq_w3",
+  "p2__native__awq_w3__rlvr__f0",
+  "p2__native__awq_w3__rlvr__f1",
+  "p2__selfcheck__awq_w3__rlvr__f0",
+  "p2__corrupt__awq_w3__rlvr__f0",
+  "p2__transfer__awq_w3__sft__f0",
+  "p2__transfer__awq_w3__sft__f1",
+  "p2__transfer__awq_w3__base__f0",
+  "p2__transfer__awq_w3__base__f1"
+ ],
+ "failed": [],
+ "env": {
+  "python": "3.12.16",
+  "torch": "2.7.1+cu126",
+  "transformers": "5.14.1",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA L40S"
+ },
+ "status": "complete",
+ "elapsed": 360.8411674499512
+}

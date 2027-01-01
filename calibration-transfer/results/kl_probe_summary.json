@@ -1,0 +1,473 @@
+{
+  "schema": "kl_probe_summary/v1",
+  "source_filter": "base",
+  "metric": "paired unweighted prompt-mean excess forward KL (nats/token)",
+  "definitions": {
+    "transfer_excess_kl": "mean over saved transfer fits of (transfer KL - matching native KL) per prompt, then unweighted mean over prompts",
+    "corrupt_excess_kl": "(corrupt fit 0 KL - matching native fit 0 KL) per prompt, then unweighted mean over prompts"
+  },
+  "bootstrap": {
+    "method": "percentile bootstrap resampling prompt IDs",
+    "reps": 4000,
+    "seed": 0,
+    "alpha": 0.05,
+    "scope": "prompt variation only, conditional on the saved calibration fits (transfer: two saved fits; corrupt control: fit 0)"
+  },
+  "provenance": {
+    "generated_by": "scripts/generate_figures.py",
+    "source_root": "runs",
+    "contains_raw_predictions": false
+  },
+  "probe_runs": [
+    {
+      "stage": "P1",
+      "run_path": "probe-p1-01",
+      "manifest_path": "probe-p1-01/manifest.json",
+      "spec_hash": "8a0fc0764fe0b829",
+      "source_hash": "826013838ca372c7",
+      "data_sha256": "31bf6df3ecd44a837b253611d9faaa8ee8a452164ba154f7c8e81d2bfadb62c9",
+      "eval_ids_sha256": "0355e4e144447246",
+      "n_eval": 128,
+      "n_fits": 2,
+      "target_name": "rlvr",
+      "target_repo": "allenai/Llama-3.1-Tulu-3-8B",
+      "target_revision": "666943798adbde0b1aff34626007e26986a3c107",
+      "source_name": "base",
+      "source_repo": "unsloth/Meta-Llama-3.1-8B",
+      "source_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated_quantization": true
+    },
+    {
+      "stage": "P2",
+      "run_path": "probe-p2-01",
+      "manifest_path": "probe-p2-01/manifest.json",
+      "spec_hash": "ebe1c36251263475",
+      "source_hash": "826013838ca372c7",
+      "data_sha256": "31bf6df3ecd44a837b253611d9faaa8ee8a452164ba154f7c8e81d2bfadb62c9",
+      "eval_ids_sha256": "0355e4e144447246",
+      "n_eval": 128,
+      "n_fits": 2,
+      "target_name": "rlvr",
+      "target_repo": "allenai/Llama-3.1-Tulu-3-8B",
+      "target_revision": "666943798adbde0b1aff34626007e26986a3c107",
+      "source_name": "base",
+      "source_repo": "unsloth/Meta-Llama-3.1-8B",
+      "source_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated_quantization": true
+    },
+    {
+      "stage": "P3",
+      "run_path": "probe-p3-01",
+      "manifest_path": "probe-p3-01/manifest.json",
+      "spec_hash": "f14fc501743bbf32",
+      "source_hash": "826013838ca372c7",
+      "data_sha256": "31bf6df3ecd44a837b253611d9faaa8ee8a452164ba154f7c8e81d2bfadb62c9",
+      "eval_ids_sha256": "0355e4e144447246",
+      "n_eval": 128,
+      "n_fits": 2,
+      "target_name": "rlvr",
+      "target_repo": "allenai/Llama-3.1-Tulu-3-8B",
+      "target_revision": "666943798adbde0b1aff34626007e26986a3c107",
+      "source_name": "base",
+      "source_repo": "unsloth/Meta-Llama-3.1-8B",
+      "source_revision": "e9a141a2091ea561b96483212645a2a05e6f99fc",
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated_quantization": true
+    },
+    {
+      "stage": "P4a",
+      "run_path": "probe-p4-01/p4a",
+      "manifest_path": "probe-p4-01/p4a/manifest.json",
+      "spec_hash": "fa3f06d79ff5ac51",
+      "source_hash": "424834906074cbf8",
+      "data_sha256": "58b7623b2b784f61f8998526c632908ecfbf0aa92676643ed2a421abf678015e",
+      "eval_ids_sha256": "0355e4e144447246",
+      "n_eval": 128,
+      "n_fits": 2,
+      "target_name": "think",
+      "target_repo": "allenai/Olmo-3-7B-Think",
+      "target_revision": "d97e442d7cc678210054dbcc9b440894d62c89a4",
+      "source_name": "base",
+      "source_repo": "allenai/Olmo-3-1025-7B",
+      "source_revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f",
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated_quantization": true
+    },
+    {
+      "stage": "P4b",
+      "run_path": "probe-p4-01/p4b",
+      "manifest_path": "probe-p4-01/p4b/manifest.json",
+      "spec_hash": "3562b093feb7f4fc",
+      "source_hash": "424834906074cbf8",
+      "data_sha256": "58b7623b2b784f61f8998526c632908ecfbf0aa92676643ed2a421abf678015e",
+      "eval_ids_sha256": "0355e4e144447246",
+      "n_eval": 128,
+      "n_fits": 2,
+      "target_name": "think",
+      "target_repo": "allenai/Olmo-3-7B-Think",
+      "target_revision": "d97e442d7cc678210054dbcc9b440894d62c89a4",
+      "source_name": "base",
+      "source_repo": "allenai/Olmo-3-1025-7B",
+      "source_revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f",
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated_quantization": true
+    },
+    {
+      "stage": "P4c",
+      "run_path": "probe-p4-01/p4c",
+      "manifest_path": "probe-p4-01/p4c/manifest.json",
+      "spec_hash": "6f20b444c81f509a",
+      "source_hash": "424834906074cbf8",
+      "data_sha256": "58b7623b2b784f61f8998526c632908ecfbf0aa92676643ed2a421abf678015e",
+      "eval_ids_sha256": "0355e4e144447246",
+      "n_eval": 128,
+      "n_fits": 2,
+      "target_name": "think",
+      "target_repo": "allenai/Olmo-3-7B-Think",
+      "target_revision": "d97e442d7cc678210054dbcc9b440894d62c89a4",
+      "source_name": "base",
+      "source_repo": "allenai/Olmo-3-1025-7B",
+      "source_revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f",
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated_quantization": true
+    }
+  ],
+  "rows": [
+    {
+      "stage": "P1",
+      "run_path": "probe-p1-01",
+      "manifest_path": "probe-p1-01/manifest.json",
+      "family": "T\u00fclu 3 8B",
+      "method": "fp8_static",
+      "tag": null,
+      "label": "P1 \u00b7 T\u00fclu 3 8B  |  FP8 static",
+      "n_prompts": 128,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": 0.00042872673887241067,
+      "transfer_ci": [
+        -7.662686370031504e-05,
+        0.0009150180664554129
+      ],
+      "per_fit_means": [
+        [
+          0,
+          0.00020776873504883456
+        ],
+        [
+          1,
+          0.0006496847426959865
+        ]
+      ],
+      "corrupt_mean": 0.18754808845941545,
+      "corrupt_ci": [
+        0.16958140930110327,
+        0.2059485536499267
+      ],
+      "native_f0_mean": 0.011177442351777906,
+      "corrupt_over_native": 16.77915953908576,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P2",
+      "run_path": "probe-p2-01",
+      "manifest_path": "probe-p2-01/manifest.json",
+      "family": "T\u00fclu 3 8B",
+      "method": "awq_w3",
+      "tag": null,
+      "label": "P2 \u00b7 T\u00fclu 3 8B  |  AWQ W3",
+      "n_prompts": 128,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": -0.0015296235458985164,
+      "transfer_ci": [
+        -0.008748903675923455,
+        0.005604800166537204
+      ],
+      "per_fit_means": [
+        [
+          0,
+          0.0022071250330915476
+        ],
+        [
+          1,
+          -0.00526637212488858
+        ]
+      ],
+      "corrupt_mean": 0.27312904572499863,
+      "corrupt_ci": [
+        0.2499366888380308,
+        0.29701175088609344
+      ],
+      "native_f0_mean": 0.3588065821256759,
+      "corrupt_over_native": 0.7612152600626825,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P3",
+      "run_path": "probe-p3-01",
+      "manifest_path": "probe-p3-01/manifest.json",
+      "family": "T\u00fclu 3 8B",
+      "method": "awq_w4",
+      "tag": "chat_to_math",
+      "label": "P3 \u00b7 T\u00fclu 3 8B  |  AWQ W4  |  chat\u2192math",
+      "n_prompts": 64,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": 0.0027672273053167286,
+      "transfer_ci": [
+        0.00022444681830658604,
+        0.005144756187701777
+      ],
+      "per_fit_means": [
+        [
+          0,
+          -0.00033379572662011153
+        ],
+        [
+          1,
+          0.005868250337253569
+        ]
+      ],
+      "corrupt_mean": 0.030770092610953516,
+      "corrupt_ci": [
+        0.024685203037240238,
+        0.03729701756069593
+      ],
+      "native_f0_mean": 0.052033470357608705,
+      "corrupt_over_native": 0.5913519202059928,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P3",
+      "run_path": "probe-p3-01",
+      "manifest_path": "probe-p3-01/manifest.json",
+      "family": "T\u00fclu 3 8B",
+      "method": "awq_w4",
+      "tag": "math_to_chat",
+      "label": "P3 \u00b7 T\u00fclu 3 8B  |  AWQ W4  |  math\u2192chat",
+      "n_prompts": 64,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": 0.004375466524223109,
+      "transfer_ci": [
+        0.0017622758603356335,
+        0.0070722015468427015
+      ],
+      "per_fit_means": [
+        [
+          0,
+          0.005544961834060606
+        ],
+        [
+          1,
+          0.003205971214385612
+        ]
+      ],
+      "corrupt_mean": 0.04984098228650122,
+      "corrupt_ci": [
+        0.042431557251158276,
+        0.05682405372461536
+      ],
+      "native_f0_mean": 0.10027190753672456,
+      "corrupt_over_native": 0.4970582839290952,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P4a",
+      "run_path": "probe-p4-01/p4a",
+      "manifest_path": "probe-p4-01/p4a/manifest.json",
+      "family": "Olmo 3 7B Think",
+      "method": "awq_w4",
+      "tag": null,
+      "label": "P4a \u00b7 Olmo 3 7B Think  |  AWQ W4",
+      "n_prompts": 128,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": -0.0001261950221554155,
+      "transfer_ci": [
+        -0.0008622587059006808,
+        0.0005810904739138693
+      ],
+      "per_fit_means": [
+        [
+          0,
+          0.00020131620125894326
+        ],
+        [
+          1,
+          -0.00045370624556977427
+        ]
+      ],
+      "corrupt_mean": 0.008968626876515385,
+      "corrupt_ci": [
+        0.007572667500959533,
+        0.010482717747150207
+      ],
+      "native_f0_mean": 0.026242417841013436,
+      "corrupt_over_native": 0.34176069182537766,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P4b",
+      "run_path": "probe-p4-01/p4b",
+      "manifest_path": "probe-p4-01/p4b/manifest.json",
+      "family": "Olmo 3 7B Think",
+      "method": "fp8_static",
+      "tag": null,
+      "label": "P4b \u00b7 Olmo 3 7B Think  |  FP8 static",
+      "n_prompts": 128,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": 0.00023421131603607118,
+      "transfer_ci": [
+        -1.4548089733550485e-05,
+        0.0005259167213948303
+      ],
+      "per_fit_means": [
+        [
+          0,
+          3.854279223715091e-05
+        ],
+        [
+          1,
+          0.0004298798398349914
+        ]
+      ],
+      "corrupt_mean": 0.252302145998878,
+      "corrupt_ci": [
+        0.23205534710641748,
+        0.27343775131615844
+      ],
+      "native_f0_mean": 0.0053558700931700025,
+      "corrupt_over_native": 47.10759253115992,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P4c",
+      "run_path": "probe-p4-01/p4c",
+      "manifest_path": "probe-p4-01/p4c/manifest.json",
+      "family": "Olmo 3 7B Think",
+      "method": "awq_w4",
+      "tag": "chat_to_math",
+      "label": "P4c \u00b7 Olmo 3 7B Think  |  AWQ W4  |  chat\u2192math",
+      "n_prompts": 64,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": -6.409669543557672e-05,
+      "transfer_ci": [
+        -0.0009747507790280269,
+        0.0008620434763556918
+      ],
+      "per_fit_means": [
+        [
+          0,
+          -0.0017156860638142387
+        ],
+        [
+          1,
+          0.0015874926729430852
+        ]
+      ],
+      "corrupt_mean": 0.0055233583012105755,
+      "corrupt_ci": [
+        0.003960401056402998,
+        0.007105413181015662
+      ],
+      "native_f0_mean": 0.01860619782273218,
+      "corrupt_over_native": 0.29685583018269296,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    },
+    {
+      "stage": "P4c",
+      "run_path": "probe-p4-01/p4c",
+      "manifest_path": "probe-p4-01/p4c/manifest.json",
+      "family": "Olmo 3 7B Think",
+      "method": "awq_w4",
+      "tag": "math_to_chat",
+      "label": "P4c \u00b7 Olmo 3 7B Think  |  AWQ W4  |  math\u2192chat",
+      "n_prompts": 64,
+      "n_fits": 2,
+      "transfer_fits": [
+        0,
+        1
+      ],
+      "corrupt_fit": 0,
+      "transfer_mean": 0.0004137476151507717,
+      "transfer_ci": [
+        -0.000271195182539268,
+        0.0011327627730299196
+      ],
+      "per_fit_means": [
+        [
+          0,
+          0.0004264376300774468
+        ],
+        [
+          1,
+          0.00040105760022409663
+        ]
+      ],
+      "corrupt_mean": 0.012036144929138296,
+      "corrupt_ci": [
+        0.009852863847895415,
+        0.014526578695312632
+      ],
+      "native_f0_mean": 0.034531892235187975,
+      "corrupt_over_native": 0.34855156060267883,
+      "gpu": "NVIDIA L40S",
+      "dtype": "bfloat16",
+      "simulated": true
+    }
+  ]
+}

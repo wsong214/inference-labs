@@ -1,0 +1,122 @@
+{
+ "run_id": "p4c",
+ "spec": {
+  "stage": "p4c",
+  "target": "think",
+  "sources": [
+   "base"
+  ],
+  "checkpoints": [
+   {
+    "name": "base",
+    "repo": "allenai/Olmo-3-1025-7B",
+    "revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f"
+   },
+   {
+    "name": "think",
+    "repo": "allenai/Olmo-3-7B-Think",
+    "revision": "d97e442d7cc678210054dbcc9b440894d62c89a4"
+   }
+  ],
+  "methods": [
+   {
+    "name": "awq_w4",
+    "kind": "awq",
+    "bits": 4,
+    "group_size": 128,
+    "n_grid": 20,
+    "search_tokens": 2048,
+    "scale_o_proj": false,
+    "fmt": "int8",
+    "smooth_alpha": 0.5,
+    "smooth_groups": [
+     "qkv",
+     "gate_up"
+    ],
+    "weight_granularity": "channel",
+    "observer": "max",
+    "damp": 0.01
+   }
+  ],
+  "n_fits": 2,
+  "batch_tokens": 8192,
+  "dtype": "bfloat16",
+  "seed": 0,
+  "eval_domains": [
+   "math",
+   "chat"
+  ],
+  "cross_domain": true
+ },
+ "stage": "p4c",
+ "spec_hash": "6f20b444c81f509a",
+ "source_hash": "424834906074cbf8",
+ "data_sha256": "58b7623b2b784f61f8998526c632908ecfbf0aa92676643ed2a421abf678015e",
+ "eval_ids_sha256": "0355e4e144447246",
+ "data_path": "olmo_p4_data.json",
+ "n_eval": 128,
+ "n_fits": 2,
+ "simulated_quantization": true,
+ "completed": [
+  "p4c__nocal__awq_w4__math_to_chat",
+  "p4c__native__awq_w4__think__f0__math_to_chat",
+  "p4c__native__awq_w4__think__f1__math_to_chat",
+  "p4c__selfcheck__awq_w4__think__f0__math_to_chat",
+  "p4c__corrupt__awq_w4__think__f0__math_to_chat",
+  "p4c__transfer__awq_w4__base__f0__math_to_chat",
+  "p4c__transfer__awq_w4__base__f1__math_to_chat",
+  "p4c__nocal__awq_w4__chat_to_math",
+  "p4c__native__awq_w4__think__f0__chat_to_math",
+  "p4c__native__awq_w4__think__f1__chat_to_math",
+  "p4c__selfcheck__awq_w4__think__f0__chat_to_math",
+  "p4c__corrupt__awq_w4__think__f0__chat_to_math",
+  "p4c__transfer__awq_w4__base__f0__chat_to_math",
+  "p4c__transfer__awq_w4__base__f1__chat_to_math"
+ ],
+ "failed": [],
+ "env": {
+  "python": "3.12.16",
+  "torch": "2.7.1+cu126",
+  "transformers": "5.14.1",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA L40S",
+  "architecture": "Olmo3ForCausalLM",
+  "layer_types": [
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention"
+  ]
+ },
+ "status": "complete",
+ "elapsed": 446.13218355178833
+}
