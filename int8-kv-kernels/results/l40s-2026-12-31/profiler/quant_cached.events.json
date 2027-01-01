@@ -1,0 +1,74 @@
+[
+  {
+    "key": "ProfilerStep*",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 218.95700000000002,
+    "count": 3
+  },
+  {
+    "key": "aten::to",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 0.6539999999999679,
+    "count": 3
+  },
+  {
+    "key": "aten::linear",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 128.24999999999991,
+    "count": 3
+  },
+  {
+    "key": "aten::t",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 16.397999999999968,
+    "count": 3
+  },
+  {
+    "key": "aten::transpose",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 9.488,
+    "count": 3
+  },
+  {
+    "key": "aten::as_strided",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 3.01400000000001,
+    "count": 3
+  },
+  {
+    "key": "aten::addmm",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 104.30099999999993,
+    "count": 3
+  },
+  {
+    "key": "aten::empty",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 11.835999999999984,
+    "count": 3
+  },
+  {
+    "key": "cudaLaunchKernel",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 21.53000000000003,
+    "count": 3
+  },
+  {
+    "key": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, true, false, 7, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>)",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 0,
+    "count": 3
+  },
+  {
+    "key": "ProfilerStep*",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 0,
+    "count": 3
+  },
+  {
+    "key": "cudaDeviceSynchronize",
+    "cuda_time_total_us": 0,
+    "cpu_time_total_us": 34.551999999999964,
+    "count": 1
+  }
+]

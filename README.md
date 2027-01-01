@@ -18,6 +18,8 @@ GPU, Colab, and Modal paths stay inside each project. CPU unit tests can run wit
 
 **[Lab 1 Serving](lab1-serving/README.md)** (`lab1-serving`) sweeps Qwen2.5-7B-Instruct BF16, FP8, and AWQ on one L40S, with prefix cache, a GSM8K/MMLU quality gate, and a short SGLang slice. Run commands from `lab1-serving`. GPU numbers are unmeasured until a Modal run finishes.
 
+**[INT8 KV Kernels](int8-kv-kernels/README.md)** (`int8-kv-kernels`) asks whether a Triton decode kernel can keep INT8 KV in registers instead of rewriting the cache as FP16. CPU tests run from `int8-kv-kernels`. L40S numbers from 31 Dec 2026 are in `int8-kv-kernels/writeup.md`.
+
 ## Tests
 
 From each project directory:
@@ -46,6 +48,11 @@ python -m pytest -q
 cd ../lab1-serving
 python -m pip install -r requirements-test.txt
 python -m pytest -q
+
+cd ../int8-kv-kernels
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install transformers==4.51.3 numpy
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 ## License

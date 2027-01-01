@@ -1,0 +1,46 @@
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                          ProfilerStep*         0.00%       0.000us         0.00%       0.000us       0.000us     621.754ms       489.98%     621.754ms     207.251ms             3  
+                                          ProfilerStep*        27.62%     171.702ms       100.00%     621.696ms     207.232ms       0.000us         0.00%     126.947ms      42.316ms             3  
+                                           aten::linear         1.43%       8.861ms        18.31%     113.832ms      23.641us       0.000us         0.00%      79.602ms      16.532us          4815  
+                                           aten::matmul         0.92%       5.723ms         8.28%      51.487ms      18.454us       0.000us         0.00%      67.696ms      24.264us          2790  
+                                               aten::mm         4.80%      29.849ms         6.76%      42.008ms      15.204us      67.630ms        53.30%      67.658ms      24.487us          2763  
+void cutlass::Kernel2<cutlass_80_wmma_tensorop_f16_s...         0.00%       0.000us         0.00%       0.000us       0.000us      39.078ms        30.80%      39.078ms      24.906us          1569  
+std::enable_if<!(false), void>::type internal::gemvx...         0.00%       0.000us         0.00%       0.000us       0.000us      16.195ms        12.76%      16.195ms      24.316us           666  
+void cutlass::Kernel2<cutlass_80_wmma_tensorop_f16_s...         0.00%       0.000us         0.00%       0.000us       0.000us      13.422ms        10.58%      13.422ms      20.336us           660  
+                                            aten::addmm         4.15%      25.819ms         6.71%      41.739ms      20.340us      11.928ms         9.40%      11.944ms       5.821us          2052  
+                                              aten::mul         5.55%      34.529ms         9.31%      57.852ms       9.165us      10.750ms         8.47%      10.751ms       1.703us          6312  
+                                            aten::copy_         3.17%      19.738ms         6.73%      41.856ms       7.624us       9.183ms         7.24%       9.185ms       1.673us          5490  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       7.080ms         5.58%       7.080ms       1.919us          3690  
+void cutlass::Kernel2<cutlass_80_wmma_tensorop_f16_s...         0.00%       0.000us         0.00%       0.000us       0.000us       6.138ms         4.84%       6.138ms       6.731us           912  
+                                              aten::cat         2.69%      16.705ms         4.48%      27.825ms      10.963us       5.939ms         4.68%       5.940ms       2.341us          2538  
+                                              aten::add         3.69%      22.938ms         6.12%      38.019ms       9.039us       5.411ms         4.26%       5.412ms       1.287us          4206  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us       5.176ms         4.08%       5.176ms       2.423us          2136  
+                                               aten::to         0.32%       1.985ms         6.20%      38.551ms       8.344us       0.000us         0.00%       4.625ms       1.001us          4620  
+                                         aten::_to_copy         0.79%       4.918ms         5.88%      36.565ms      12.324us       0.000us         0.00%       4.625ms       1.559us          2967  
+                     aten::scaled_dot_product_attention         0.73%       4.527ms         5.70%      35.463ms      51.847us       0.000us         0.00%       4.505ms       6.587us           684  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       4.306ms         3.39%       4.306ms       1.869us          2304  
+                                            aten::clone         0.49%       3.018ms         4.50%      27.980ms      13.343us       0.000us         0.00%       4.037ms       1.925us          2097  
+                                             aten::mean         1.62%      10.074ms         2.44%      15.186ms      10.886us       3.620ms         2.85%       3.620ms       2.595us          1395  
+void at::native::reduce_kernel<512, 1, at::native::R...         0.00%       0.000us         0.00%       0.000us       0.000us       3.620ms         2.85%       3.620ms       2.595us          1395  
+std::enable_if<!(false), void>::type internal::gemvx...         0.00%       0.000us         0.00%       0.000us       0.000us       3.098ms         2.44%       3.098ms       3.586us           864  
+void at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       2.903ms         2.29%       2.903ms       2.003us          1449  
+                                          aten::reshape         0.92%       5.749ms         4.27%      26.534ms       3.794us       0.000us         0.00%       2.716ms       0.388us          6993  
+                                              aten::neg         1.23%       7.622ms         2.05%      12.721ms       9.299us       2.313ms         1.82%       2.313ms       1.691us          1368  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       2.313ms         1.82%       2.313ms       1.691us          1368  
+void at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       2.156ms         1.70%       2.156ms       1.546us          1395  
+              aten::_scaled_dot_product_flash_attention         0.26%       1.595ms         2.21%      13.759ms      36.986us       0.000us         0.00%       2.120ms       5.699us           372  
+                         aten::_flash_attention_forward         0.49%       3.073ms         1.74%      10.803ms      29.041us       2.120ms         1.67%       2.120ms       5.699us           372  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       2.100ms         1.65%       2.100ms       1.167us          1800  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       1.810ms         1.43%       1.810ms       1.933us           936  
+          aten::_scaled_dot_product_efficient_attention         0.21%       1.296ms         1.42%       8.839ms      28.331us       0.000us         0.00%       1.695ms       5.432us           312  
+                     aten::_efficient_attention_forward         0.38%       2.344ms         1.03%       6.400ms      20.514us       1.695ms         1.34%       1.695ms       5.432us           312  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.667ms         1.31%       1.667ms       1.151us          1449  
+                                              aten::pow         1.45%       9.010ms         2.32%      14.440ms      10.351us       1.583ms         1.25%       1.583ms       1.135us          1395  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.583ms         1.25%       1.583ms       1.135us          1395  
+                                            aten::rsqrt         1.09%       6.750ms         1.88%      11.670ms       8.365us       1.456ms         1.15%       1.456ms       1.043us          1395  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.456ms         1.15%       1.456ms       1.043us          1395  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 621.700ms
+Self CUDA time total: 126.895ms
