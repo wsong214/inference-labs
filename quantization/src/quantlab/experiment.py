@@ -17,12 +17,17 @@ from .device import resolve_device
 from .eval_ppl import perplexity
 from .eval_tasks import run_code, run_reasoning
 from .latency import measure_latency
-from .load import DEFAULT_MODEL, load_recipe, load_tokenizer
+from .load import (
+    DEFAULT_MODEL,
+    load_recipe,
+    load_tokenizer,
+    packed_checkpoint_ids,
+    revision_for,
+)
 from .memory import RssSampler, peak_device_mb, reset_peak_stats, storage_mb
 from .stress import run_stress
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "results"
 
 CSV_FIELDS = [
     "status",
@@ -90,7 +95,7 @@ def _latency_note(kernel_kind: str) -> str:
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({key: row.get(key, "") for key in CSV_FIELDS})
@@ -261,7 +266,11 @@ def run_lab(
     if preset_name is None:
         preset_name = "gpu-small" if device.type == "cuda" else "cpu-small"
     preset = PRESETS[preset_name]
-    out_dir = Path(out_dir) if out_dir else RESULTS
+    if out_dir is None:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out_dir = ROOT / "runs" / stamp
+    else:
+        out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     tokenizer = load_tokenizer(model_id)
@@ -333,6 +342,11 @@ def run_lab(
     meta = {
         "measured_at_utc": datetime.now(timezone.utc).isoformat(),
         "model_id": model_id,
+        "model_revision": revision_for(model_id),
+        "packed_revisions": {
+            checkpoint: revision_for(checkpoint)
+            for checkpoint in packed_checkpoint_ids(model_id)
+        },
         "device": str(device),
         "preset": preset_name,
         "preset_values": preset,
@@ -359,7 +373,11 @@ def run_lab(
 
 
 def write_unmeasured(reason: str, model_id: str = DEFAULT_MODEL, out_dir: Path | None = None) -> Path:
-    out_dir = Path(out_dir) if out_dir else RESULTS
+    if out_dir is None:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out_dir = ROOT / "runs" / stamp
+    else:
+        out_dir = Path(out_dir)
     csv_path = out_dir / "results.csv"
     _write_csv(csv_path, _placeholder_rows(model_id, reason))
     return csv_path

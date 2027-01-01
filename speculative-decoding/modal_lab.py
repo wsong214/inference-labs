@@ -47,7 +47,7 @@ def _read_bytes(path: Path) -> bytes:
     memory=16384,
     secrets=[modal.Secret.from_name(HF_SECRET_NAME)],
 )
-def run_full_lab() -> dict:
+def run_full_lab(repeats: int = 1) -> dict:
     """Correctness check, full sweep, CSV, and chart redraw on one Modal GPU."""
     import os
     import sys
@@ -93,6 +93,7 @@ def run_full_lab() -> dict:
         raw_csv_path=raw_csv,
         summary_csv_path=out_dir / "summary.csv",
         run_meta_path=out_dir / "run_meta.json",
+        repeats=repeats,
     )
 
     sys.path.insert(0, f"{REMOTE_ROOT}/scripts")
@@ -114,9 +115,17 @@ def run_full_lab() -> dict:
     }
 
 
-def _write_local_outputs(payload: dict) -> None:
-    results = LOCAL_ROOT / "results"
-    figures = LOCAL_ROOT / "figures"
+def _write_local_outputs(payload: dict, publish: bool = False, run_id: str | None = None) -> Path:
+    if publish:
+        results = LOCAL_ROOT / "results"
+        figures = LOCAL_ROOT / "figures"
+    else:
+        stamp = run_id or __import__("datetime").datetime.now(
+            __import__("datetime").timezone.utc
+        ).strftime("%Y%m%dT%H%M%SZ")
+        destination = LOCAL_ROOT / "runs" / stamp
+        results = destination
+        figures = destination
     results.mkdir(parents=True, exist_ok=True)
     figures.mkdir(parents=True, exist_ok=True)
     (results / "raw_runs.csv").write_bytes(payload["raw_runs_csv"])
@@ -124,14 +133,19 @@ def _write_local_outputs(payload: dict) -> None:
     (results / "correctness.csv").write_bytes(payload["correctness_csv"])
     (results / "run_meta.json").write_bytes(payload["run_meta_json"])
     (figures / "decode_latency.png").write_bytes(payload["decode_latency_png"])
+    return results
 
 
 @app.local_entrypoint()
-def main() -> None:
+def main(publish: bool = False, run_id: str = "", repeats: int = 1) -> None:
     print(f"Requesting Modal GPU: {REQUESTED_GPU}")
-    payload = run_full_lab.remote()
-    _write_local_outputs(payload)
+    if repeats < 1:
+        raise ValueError("repeats must be at least 1")
+    payload = run_full_lab.remote(repeats)
+    destination = _write_local_outputs(payload, publish=publish, run_id=run_id or None)
     print(f"Modal reported GPU: {payload['actual_gpu']}")
     print(payload["correctness_note"])
-    print(f"Wrote {LOCAL_ROOT / 'results' / 'raw_runs.csv'}")
-    print(f"Wrote {LOCAL_ROOT / 'figures' / 'decode_latency.png'}")
+    print(f"Wrote {destination / 'raw_runs.csv'}")
+    print(f"Wrote {destination / 'decode_latency.png'}")
+    if not publish:
+        print("Published results/ and figures/ were left unchanged. Pass --publish to replace them.")

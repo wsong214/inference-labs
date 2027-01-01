@@ -10,13 +10,16 @@ from pathlib import Path
 import torch
 
 from src.config import (
+    DEFAULT_REPEATS,
     DRAFT_LENGTHS,
     DRAFT_MODEL_ID,
+    DRAFT_MODEL_REVISION,
     DTYPE_NAME,
     MAX_NEW_TOKENS,
-    RAW_CSV_PATH,
     TARGET_MODEL_ID,
+    TARGET_MODEL_REVISION,
     WARMUP_NEW_TOKENS,
+    run_dir,
 )
 from src.decode import generate_hf_assisted, generate_target_greedy, probe_vllm
 from src.models import encode_prompt, gpu_name, load_models, require_cuda
@@ -26,6 +29,7 @@ CSV_FIELDS = [
     "prompt_id",
     "group",
     "prompt",
+    "repeat",
     "method",
     "draft_length",
     "backend",
@@ -56,11 +60,12 @@ def _fmt(value):
     return value
 
 
-def _row(prompt, method, draft_length, result, matches, gpu):
+def _row(prompt, method, draft_length, result, matches, gpu, repeat):
     return {
         "prompt_id": prompt["id"],
         "group": prompt["group"],
         "prompt": prompt["text"],
+        "repeat": repeat,
         "method": method,
         "draft_length": "" if draft_length is None else draft_length,
         "backend": result.backend,
@@ -111,11 +116,16 @@ def warmup(target, draft, tokenizer, draft_tokenizer, device) -> None:
 
 def run_experiment(
     prefer_vllm: bool = False,
-    raw_csv_path: Path = RAW_CSV_PATH,
+    raw_csv_path: Path | None = None,
     max_new_tokens: int = MAX_NEW_TOKENS,
     summary_csv_path: Path | None = None,
     run_meta_path: Path | None = None,
+    repeats: int = DEFAULT_REPEATS,
 ) -> Path:
+    if repeats < 1:
+        raise ValueError("repeats must be at least 1")
+    if raw_csv_path is None:
+        raw_csv_path = run_dir() / "raw_runs.csv"
     device = require_cuda()
     backend, backend_note = choose_backend(prefer_vllm)
     # Even if a vLLM probe succeeds, the recorded sweep stays on Hugging Face
@@ -136,24 +146,27 @@ def run_experiment(
     prompts = load_all_prompts(include_awkward=True)
     for prompt in prompts:
         encoded = encode_prompt(tokenizer, prompt["text"], device)
-        baseline = generate_target_greedy(target, tokenizer, encoded, max_new_tokens)
-        rows.append(_row(prompt, "target_greedy", None, baseline, True, gpu))
-        for draft_length in DRAFT_LENGTHS:
-            spec = generate_hf_assisted(
-                target,
-                draft,
-                tokenizer,
-                draft_tokenizer,
-                encoded,
-                max_new_tokens,
-                draft_length,
-            )
-            matches = spec.token_ids == baseline.token_ids
-            rows.append(_row(prompt, "speculative", draft_length, spec, matches, gpu))
+        for repeat in range(1, repeats + 1):
+            baseline = generate_target_greedy(target, tokenizer, encoded, max_new_tokens)
+            rows.append(_row(prompt, "target_greedy", None, baseline, True, gpu, repeat))
+            for draft_length in DRAFT_LENGTHS:
+                spec = generate_hf_assisted(
+                    target,
+                    draft,
+                    tokenizer,
+                    draft_tokenizer,
+                    encoded,
+                    max_new_tokens,
+                    draft_length,
+                )
+                matches = spec.token_ids == baseline.token_ids
+                rows.append(
+                    _row(prompt, "speculative", draft_length, spec, matches, gpu, repeat)
+                )
 
     raw_csv_path.parent.mkdir(parents=True, exist_ok=True)
     with raw_csv_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -167,9 +180,12 @@ def run_experiment(
         "backend": backend,
         "backend_note": backend_note,
         "target_model": TARGET_MODEL_ID,
+        "target_revision": TARGET_MODEL_REVISION,
         "draft_model": DRAFT_MODEL_ID,
+        "draft_revision": DRAFT_MODEL_REVISION,
         "draft_lengths": list(DRAFT_LENGTHS),
         "max_new_tokens": max_new_tokens,
+        "repeats": repeats,
         "n_rows": len(rows),
         "cuda_available": bool(torch.cuda.is_available()),
     }
@@ -188,17 +204,23 @@ def write_summary(rows: list[dict], path: Path) -> None:
     frame["matches_target_greedy"] = frame["matches_target_greedy"].map(
         lambda value: str(value).lower() == "true"
     )
+    aggregations = {
+        "n": ("prompt_id", "count"),
+        "acceptance_rate": ("acceptance_rate", "mean"),
+        "ttft_s": ("ttft_s", "mean"),
+        "decode_tokens_per_s": ("decode_tokens_per_s", "mean"),
+        "total_s": ("total_s", "mean"),
+        "match_rate": ("matches_target_greedy", "mean"),
+    }
+    if "repeat" in frame.columns and frame["repeat"].nunique(dropna=False) > 1:
+        aggregations["decode_tokens_per_s_std"] = ("decode_tokens_per_s", "std")
+        aggregations["total_s_std"] = ("total_s", "std")
+        aggregations["decode_tokens_per_s_min"] = ("decode_tokens_per_s", "min")
+        aggregations["decode_tokens_per_s_max"] = ("decode_tokens_per_s", "max")
     grouped = (
         frame.groupby(["group", "method", "draft_length"], dropna=False)
-        .agg(
-            n=("prompt_id", "count"),
-            acceptance_rate=("acceptance_rate", "mean"),
-            ttft_s=("ttft_s", "mean"),
-            decode_tokens_per_s=("decode_tokens_per_s", "mean"),
-            total_s=("total_s", "mean"),
-            match_rate=("matches_target_greedy", "mean"),
-        )
+        .agg(**aggregations)
         .reset_index()
     )
     path.parent.mkdir(parents=True, exist_ok=True)
-    grouped.to_csv(path, index=False)
+    grouped.to_csv(path, index=False, lineterminator="\n")

@@ -51,7 +51,7 @@ That command requests one T4, installs `requirements.txt` and the GPU extras, an
 modal run modal_quantization_lab.py --model Qwen/Qwen2.5-0.5B-Instruct
 ```
 
-The remote job prints the results table. Downloaded files land in `results/modal-t4/`. After each finished config the job checkpoints to a Modal volume, so a timeout or interrupt can still leave a partial `results.csv`. Rerun the same command to resume unfinished rows. Pull latest `main` before rerunning.
+The remote job prints the results table. Downloaded files land in `results/modal-t4/`. After each finished config the job checkpoints to a Modal volume, so a timeout or interrupt can still leave a partial `results.csv`. If the remote function fails, the entrypoint still downloads that partial table and exits nonzero. Rerun the same command to resume unfinished rows. Pull latest `main` before rerunning.
 
 ## Run locally
 
@@ -62,7 +62,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU
 # pip install torch                                               # GPU: use the CUDA wheel for the machine
 pip install -r requirements.txt
 python scripts/run_lab.py --device auto
-python scripts/plot_pareto.py
+python scripts/plot_pareto.py --csv runs/<run-id>/results.csv
 ```
 
 Useful flags:
@@ -70,7 +70,7 @@ Useful flags:
 - `--preset cpu-small` or `--preset gpu-small`
 - `--device cpu` or `--device cuda`
 
-The runner writes `results/results.csv`. The plot script writes `results/pareto.png`.
+The runner writes `runs/<run-id>/results.csv` by default. Pass `--publish` to replace the committed `results/results.csv`. The plot script writes `results/pareto.png` only with `--publish` or an explicit `--out`.
 
 GPU extras are listed in `lab/requirements-gpu.txt`. If AWQ and GPTQ both fail to load, the packed 4-bit row stays `not_measured`. NF4 is a separate comparison and is not labeled AWQ or GPTQ.
 

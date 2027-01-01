@@ -7,7 +7,20 @@ import os
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from src.config import DRAFT_MODEL_ID, TARGET_MODEL_ID
+from src.config import (
+    DRAFT_MODEL_ID,
+    DRAFT_MODEL_REVISION,
+    TARGET_MODEL_ID,
+    TARGET_MODEL_REVISION,
+)
+
+
+def revision_for(model_id: str) -> str:
+    if model_id == TARGET_MODEL_ID:
+        return TARGET_MODEL_REVISION
+    if model_id == DRAFT_MODEL_ID:
+        return DRAFT_MODEL_REVISION
+    raise ValueError(f"No pinned Hugging Face revision for {model_id}")
 
 # Read these names from the environment or the Modal secret. The first match
 # is copied into HF_TOKEN for Hugging Face downloads. Values are never printed.
@@ -48,7 +61,9 @@ def gpu_name() -> str:
 
 def load_tokenizer():
     apply_hf_token_from_env()
-    tokenizer = AutoTokenizer.from_pretrained(TARGET_MODEL_ID)
+    tokenizer = AutoTokenizer.from_pretrained(
+        TARGET_MODEL_ID, revision=TARGET_MODEL_REVISION
+    )
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     return tokenizer
@@ -56,7 +71,9 @@ def load_tokenizer():
 
 def load_draft_tokenizer():
     apply_hf_token_from_env()
-    tokenizer = AutoTokenizer.from_pretrained(DRAFT_MODEL_ID)
+    tokenizer = AutoTokenizer.from_pretrained(
+        DRAFT_MODEL_ID, revision=DRAFT_MODEL_REVISION
+    )
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     return tokenizer
@@ -65,6 +82,7 @@ def load_draft_tokenizer():
 def _load_causal_lm(model_id: str, device: torch.device):
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
+        revision=revision_for(model_id),
         dtype=torch.float16,
     )
     model.to(device)

@@ -52,7 +52,7 @@ Exact command, from this directory:
 modal run modal_lab.py
 ```
 
-That one command runs the correctness check, the full sweep (baseline, draft lengths 2/4/8, factual/reasoning/code plus the awkward group), writes the CSVs, and redraws the chart. The local entrypoint copies those files back to `results/` and `figures/`.
+That one command runs the correctness check, the full sweep (baseline, draft lengths 2/4/8, factual/reasoning/code plus the awkward group), writes the CSVs, and redraws the chart. The local entrypoint copies those files back to `runs/<run-id>/`. Pass `--publish` to replace the committed `results/` and `figures/` files. Optional `--repeats N` records paired repeated timings; the published tables are still the one-pass rerun.
 
 `python scripts/run_on_modal.py` is the same launch path. If Modal auth is missing, it exits and says GPU numbers are still not measured.
 
@@ -79,18 +79,18 @@ From a GPU machine with this directory as the working directory:
 pip install -r requirements.txt
 python scripts/check_correctness.py
 python scripts/run_experiment.py
-python scripts/plot_from_csv.py
+python scripts/plot_from_csv.py --csv runs/<run-id>/raw_runs.csv --figure runs/<run-id>/decode_latency.png
 ```
 
-On Modal, `modal run modal_lab.py` writes the same files.
+On Modal, `modal run modal_lab.py` writes the same files under `runs/<run-id>/`.
 
-`scripts/run_experiment.py` writes:
+`scripts/run_experiment.py` writes a new `runs/<run-id>/` folder by default:
 
-- `results/raw_runs.csv` — one row per prompt and method
-- `results/summary.csv` — means by group, method, and draft length
-- `results/run_meta.json` — GPU name, backend, models
+- `raw_runs.csv` — one row per prompt, repeat, and method
+- `summary.csv` — means by group, method, and draft length
+- `run_meta.json` — GPU name, backend, models, pinned revisions, and repeats
 
-`scripts/plot_from_csv.py` redraws `figures/decode_latency.png` from the raw CSV. If the CSV is missing, the script exits with an error and does not plot fake data.
+Pass `--publish` to write the committed `results/` paths. `--repeats` defaults to 1, matching the published run. `scripts/plot_from_csv.py` redraws a chart from a raw CSV. If the CSV is missing, the script exits with an error and does not plot fake data. Pass `--publish` to replace `figures/decode_latency.png`.
 
 If no CUDA GPU is visible, the experiment and the correctness check stop. They do not invent timings.
 

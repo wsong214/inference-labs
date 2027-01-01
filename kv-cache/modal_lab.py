@@ -18,8 +18,14 @@ for filename in SOURCE_FILES:
 app = modal.App("kv-cache-lab")
 volume = modal.Volume.from_name("kv-cache-lab-results", create_if_missing=True, version=2)
 
+# Published extended T4 study: 288 quality trials, 30 diagnostic replays, and
+# 54 timing trials. Timing-CSV decode work sums to under one minute; quality
+# and diagnostic prefills dominate. Four hours covers that finished study plus
+# cold start and checkpointing, and stops a hung container well before a day.
+MODAL_TIMEOUT_S = 4 * 60 * 60
 
-@app.function(image=image, gpu="T4", timeout=86400, volumes={"/data": volume})
+
+@app.function(image=image, gpu="T4", timeout=MODAL_TIMEOUT_S, volumes={"/data": volume})
 def run_lab(run_id: str, phase: str, cases: int, repeats: int, smoke: bool):
     import hashlib
     import json

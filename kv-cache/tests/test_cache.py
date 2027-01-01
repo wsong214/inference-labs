@@ -1,5 +1,6 @@
 import os
 import unittest
+from pathlib import Path
 
 import torch
 from transformers import Qwen2Config, Qwen2ForCausalLM
@@ -63,6 +64,11 @@ class CacheTests(unittest.TestCase):
         full = LabCache(self.layout, "full", self.device)
         split = [forward(model, full, chunk) for chunk in ids.split((7, 7, 9, 1), dim=1)]
         torch.testing.assert_close(torch.cat(split, dim=1), stock, rtol=0.003, atol=0.004)
+
+    def test_modal_timeout_covers_finished_study_with_margin(self):
+        text = Path(__file__).resolve().parents[1].joinpath("modal_lab.py").read_text(encoding="utf-8")
+        self.assertIn("MODAL_TIMEOUT_S = 4 * 60 * 60", text)
+        self.assertNotIn("timeout=86400", text)
 
 
 if __name__ == "__main__":

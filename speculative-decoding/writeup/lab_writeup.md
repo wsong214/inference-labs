@@ -172,3 +172,5 @@ Decode tokens/sec ignores time to first token. Speculative decoding spends extra
 `factual-01` and `factual-05` at draft 8 have empty decode rates. Both finished in one assisted round, so `total_s` is almost `ttft_s` (`factual-01`: ttft 0.331631 s, total 0.333033 s, 8 new tokens; `factual-05`: ttft 0.246136 s, total 0.246776 s, 9 new tokens). The factual draft-8 decode mean uses the other 18 rates.
 
 9 of 195 greedy comparisons did not match target-only output: `factual-20` draft 8; `reasoning-08` drafts 2, 4, and 8; `code-02` draft 8; `code-11` drafts 2 and 8; `awkward-03` drafts 4 and 8.
+
+The published T4 tables time each prompt once. A single pass supports only this run’s means, not a repeated-timing interval. Later runs can pass `--repeats` for paired repeated timings. Those repeats were not measured here, and this writeup does not add a resume speedup from the one-pass table.
