@@ -124,7 +124,8 @@ def train_sft(
             gradient_checkpointing_kwargs={"use_reentrant": False},
             max_length=MAX_LENGTH,
             max_seq_length=MAX_LENGTH,
-            packing=True,
+            # SDPA cannot isolate attention between TRL's packed examples.
+            packing=False,
             assistant_only_loss=True,
             report_to="none",
             seed=SEED,
@@ -139,6 +140,19 @@ def train_sft(
         processing_class=tokenizer,
         peft_config=None if resume_adapter else _lora_config(),
     )
+    # Inspect real collated labels before allocating time to training.
+    batch = next(iter(trainer.get_train_dataloader()))
+    labels = batch["labels"]
+    end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
+    supervised_ends = int((labels == end_id).sum().item())
+    if supervised_ends == 0:
+        raise RuntimeError("The inspected SFT batch has no supervised assistant end tokens")
+    write_json(output_dir / "batch_diagnostic.json", {
+        "supervised_end_tokens": supervised_ends,
+        "batch_shape": list(labels.shape),
+        "packing": False,
+        "end_token_id": end_id,
+    })
     if resume_adapter:
         from peft import PeftModel
 

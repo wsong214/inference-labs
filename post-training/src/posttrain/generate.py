@@ -49,6 +49,7 @@ def generate_vllm(
     checkpoint_name: str,
     max_new_tokens: int = MAX_NEW_TOKENS,
     revision: str | None = BASE_REVISION,
+    examples_per_set: int = 0,
 ) -> dict:
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -65,11 +66,16 @@ def generate_vllm(
     if revision and str(model_dir) == BASE_MODEL:
         llm_kwargs["revision"] = revision
     llm = LLM(**llm_kwargs)
-    sampling = SamplingParams(temperature=0.0, max_tokens=max_new_tokens, seed=SEED)
+    stop_ids = [tokenizer.convert_tokens_to_ids(token) for token in ("<|im_end|>", "<|endoftext|>")]
+    sampling = SamplingParams(
+        temperature=0.0, max_tokens=max_new_tokens, seed=SEED, ignore_eos=True, stop_token_ids=stop_ids,
+    )
 
     rows = []
     grouped = _prompts_from_eval(data_dir)
     for set_name, items in grouped.items():
+        if examples_per_set:
+            items = items[:examples_per_set]
         prompts = [_format_prompt(tokenizer, item["prompt"]) for item in items]
         outputs = llm.generate(prompts, sampling)
         for item, output in zip(items, outputs):

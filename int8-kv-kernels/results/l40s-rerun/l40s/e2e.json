@@ -1,0 +1,58 @@
+[
+  {
+    "prompt_tokens": 4064,
+    "mode": "baseline",
+    "decode_ms_per_token": 13.305408035714196,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "kernel_a",
+    "decode_ms_per_token": 622.4745104642853,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "kernel_b",
+    "decode_ms_per_token": 853.6096730714289,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "compile",
+    "decode_ms_per_token": 17.35419139285759,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "baseline",
+    "decode_ms_per_token": 13.943440857143433,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "kernel_a",
+    "decode_ms_per_token": 646.5622354999994,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "kernel_b",
+    "decode_ms_per_token": 910.932084535714,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "compile",
+    "decode_ms_per_token": 17.67816810714302,
+    "timed_steps": 28,
+    "warmup_steps": 4
+  }
+]

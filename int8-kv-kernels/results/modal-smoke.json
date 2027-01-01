@@ -1,0 +1,93 @@
+{
+  "returncode": 0,
+  "run_id": "smoke",
+  "report_exists": true,
+  "report": {
+    "mode": "smoke",
+    "device": {
+      "cuda": true,
+      "name": "NVIDIA L40S",
+      "major": 8,
+      "minor": 9,
+      "multi_processor_count": 142,
+      "total_memory_bytes": 47719186432,
+      "l2_cache_size": 100663296
+    },
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "copy_bandwidth": {
+      "bytes": 268435456,
+      "median_ms": 0.8540160059928894,
+      "copy_gbs": 628.6426814399425,
+      "repeats": 8,
+      "device_name": "NVIDIA L40S",
+      "l2_cache_bytes": 100663296,
+      "l2_flush_bytes": 201326592,
+      "note": "Bandwidth baseline is the measured copy GB/s on this GPU, not a datasheet peak."
+    },
+    "correctness_a": {
+      "seq": 127,
+      "max_abs_error": 0.001617431640625,
+      "rmse": 0.00020703981863334775,
+      "cosine_similarity": 0.9999998807907104,
+      "max_rel_error_gated": 0.00048756704200059175,
+      "frac_below_rel_floor": 0.00818159431219101,
+      "rel_floor": 0.001
+    },
+    "correctness_cuda": {
+      "max_abs_error": 0.0,
+      "rmse": 0.0,
+      "cosine_similarity": 0.9999999403953552,
+      "max_rel_error_gated": 0.0,
+      "frac_below_rel_floor": 0.00818159431219101,
+      "rel_floor": 0.001
+    },
+    "correctness_b": {
+      "seq": 127,
+      "max_abs_error": 0.0001285076141357422,
+      "rmse": 3.0933861125959083e-05,
+      "cosine_similarity": 1.0,
+      "max_rel_error_gated": 0.0004727263003587723,
+      "frac_below_rel_floor": 0.0133928582072258,
+      "rel_floor": 0.001
+    },
+    "correctness_split": {
+      "max_abs_error": 5.960464477539063e-08,
+      "rmse": 1.991251386002091e-09,
+      "cosine_similarity": 1.0000001192092896,
+      "max_rel_error_gated": 0.0,
+      "frac_below_rel_floor": 0.0133928582072258,
+      "rel_floor": 0.001
+    },
+    "timing_a": {
+      "do_bench": {
+        "median_ms": 0.0071680000983178616,
+        "p20_ms": 0.0071680000983178616,
+        "p80_ms": 0.008191999979317188
+      },
+      "cuda_events": {
+        "median_ms": 0.08601599931716919,
+        "p20_ms": 0.08396799862384796,
+        "p80_ms": 0.08601599931716919,
+        "min_ms": 0.08396799862384796,
+        "max_ms": 0.09216000139713287
+      }
+    },
+    "timing_b": {
+      "do_bench": {
+        "median_ms": 0.0071680000983178616,
+        "p20_ms": 0.0071680000983178616,
+        "p80_ms": 0.008191999979317188
+      },
+      "cuda_events": {
+        "median_ms": 0.06860800087451935,
+        "p20_ms": 0.06758400052785873,
+        "p80_ms": 0.06867200136184692,
+        "min_ms": 0.06758400052785873,
+        "max_ms": 0.0727040022611618
+      }
+    },
+    "elapsed_hours": 0.014177237616644965,
+    "approx_usd_at_1_19_per_hour": 0.03452440904405382
+  }
+}

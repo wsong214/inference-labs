@@ -25,7 +25,7 @@ One seed (42). A 1-point DPO gap is not a real effect. A null GSM8K delta with a
 | Length / refusal / 3-gram repeat | all generations | style confound |
 | Pairwise | 40 held-out prompts, order swapped | 32B open-model judge |
 
-SFT recipe: LoRA r=16, alpha=32, dropout=0.05, targets q/k/v/o/gate/up/down, BF16, packing, max length 1024, effective batch 16, lr 2e-4, cosine, 1 epoch. DPO: beta 0.1, lr 5e-6, precomputed reference log-probs, new LoRA on the merged SFT model.
+SFT recipe: LoRA r=16, alpha=32, dropout=0.05, targets q/k/v/o/gate/up/down, BF16, no packing, max length 1024, effective batch 16, lr 2e-4, cosine, 1 epoch. DPO: beta 0.1, lr 5e-6, precomputed reference log-probs, new LoRA on the merged SFT model.
 
 ## CPU setup
 
@@ -49,6 +49,16 @@ python scripts/run_on_modal.py --stage smoke
 The default entrypoint caches weights, runs the 50-step / 20-step smoke, then SFT, DPO, L40S eval, the 32B judge, and CPU scoring. `--stage resume` skips cache, smoke, and SFT, then runs DPO, eval, judge, and score from an existing `sft/merged` checkpoint. Each function sets `scaledown_window=10` and exits when the stage finishes.
 
 If the smoke SFT rate is under 400 tok/s, the full run cuts to 4,000 SFT examples and 1,500 DPO pairs.
+
+Evaluate Base and an existing SFT checkpoint before training DPO. Use fresh output IDs for the smoke and full evaluation.
+
+```sh
+modal run modal_lab.py --stage base-sft --source-run-id lab3-maskfix --run-id lab3-base-sft-smoke-01 --examples-per-set 6
+modal run modal_lab.py --stage base-sft --source-run-id lab3-maskfix --run-id lab3-base-sft-01
+```
+
+The smoke saves sample generations. The full evaluation saves paired generations and CPU scores to `lab3-results` under the requested output ID. Both checkpoints use greedy decoding and the same ChatML stop tokens.
+
 
 ## Results
 

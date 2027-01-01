@@ -1,0 +1,50 @@
+[
+  {
+    "prompt_tokens": 4064,
+    "mode": "baseline",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "kernel_a",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "kernel_b",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 4064,
+    "mode": "compile",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "baseline",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "kernel_a",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "kernel_b",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  },
+  {
+    "prompt_tokens": 8160,
+    "mode": "compile",
+    "error": "The size of tensor a (14) must match the size of tensor b (64) at non-singleton dimension 3",
+    "decode_ms_per_token": null
+  }
+]

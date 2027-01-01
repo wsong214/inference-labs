@@ -6,6 +6,7 @@ Containers use a short scaledown window and exit when the stage ends.
     modal run modal_lab.py
     modal run modal_lab.py --stage smoke
     modal run modal_lab.py --stage resume --run-id lab3-maskfix
+    modal run modal_lab.py --stage base-sft --run-id lab3-base-sft --source-run-id lab3-maskfix
 """
 
 from __future__ import annotations
@@ -142,8 +143,7 @@ def run_sft(run_id: str, smoke: bool = False, n_examples: int = 6000) -> dict:
     metrics = train_sft(data, out, max_steps=50 if smoke else None)
     reload_info = reload_adapter(out / "adapter")
     merged = None
-    if not smoke:
-        merged = str(merge_adapter(out / "adapter", out / "merged"))
+    merged = str(merge_adapter(out / "adapter", out / "merged"))
     _commit()
     metrics["reload"] = reload_info
     metrics["merged"] = merged
@@ -207,7 +207,7 @@ def run_dpo(run_id: str, smoke: bool = False, n_pairs: int = 2000) -> dict:
     secrets=HF_SECRETS,
     scaledown_window=SCALEDOWN,
 )
-def run_eval(run_id: str, checkpoint: str) -> dict:
+def run_eval(run_id: str, checkpoint: str, source_run_id: str = "", examples_per_set: int = 0) -> dict:
     import sys
     from pathlib import Path as _Path
 
@@ -218,11 +218,15 @@ def run_eval(run_id: str, checkpoint: str) -> dict:
 
     results = _Path(RESULTS_MOUNT) / run_id
     data_dir = _Path(REMOTE_ROOT) / "data"
+    source = _Path(RESULTS_MOUNT) / (source_run_id or run_id)
     if checkpoint == "base":
         model_dir = BASE_MODEL
         revision = "d149729398750b98c0af14eb82c78cfe92750796"
     elif checkpoint == "sft":
-        model_dir = results / "sft" / "merged"
+        model_dir = source / "sft" / "merged"
+        revision = None
+    elif checkpoint == "smoke_sft":
+        model_dir = source / "smoke_sft" / "merged"
         revision = None
     elif checkpoint == "dpo":
         model_dir = results / "dpo" / "merged"
@@ -230,7 +234,9 @@ def run_eval(run_id: str, checkpoint: str) -> dict:
     else:
         raise ValueError(checkpoint)
     output = results / "generations" / f"{checkpoint}.jsonl"
-    info = generate_vllm(data_dir, output, model_dir, checkpoint, revision=revision)
+    info = generate_vllm(
+        data_dir, output, model_dir, checkpoint, revision=revision, examples_per_set=examples_per_set,
+    )
     _commit()
     return info
 
@@ -271,7 +277,7 @@ def run_judge(run_id: str) -> dict:
     volumes={RESULTS_MOUNT: results_vol},
     scaledown_window=SCALEDOWN,
 )
-def run_score(run_id: str) -> dict:
+def run_score(run_id: str, checkpoints: tuple[str, ...] = ("base", "sft", "dpo")) -> dict:
     import sys
     from pathlib import Path as _Path
 
@@ -281,7 +287,7 @@ def run_score(run_id: str) -> dict:
     results = _Path(RESULTS_MOUNT) / run_id
     paths = {
         name: results / "generations" / f"{name}.jsonl"
-        for name in ("base", "sft", "dpo")
+        for name in checkpoints
     }
     payload = score_all(_Path(REMOTE_ROOT) / "data", paths, results / "scores.json")
     results_vol.commit()
@@ -293,7 +299,25 @@ def run_score(run_id: str) -> dict:
 
 
 @app.local_entrypoint()
-def main(stage: str = "all", run_id: str = "lab3", sft_examples: int = 6000, dpo_pairs: int = 2000):
+def main(stage: str = "all", run_id: str = "lab3", sft_examples: int = 6000, dpo_pairs: int = 2000,
+         source_run_id: str = "", examples_per_set: int = 0):
+    if stage == "sft-cap-smoke":
+        if not examples_per_set:
+            raise ValueError("Provide --examples-per-set for the stopping smoke")
+        print(run_sft.remote(run_id, smoke=True, n_examples=sft_examples))
+        print(run_eval.remote(run_id, "smoke_sft", run_id, examples_per_set))
+        return
+    if stage == "base-sft":
+        if not source_run_id or run_id == source_run_id:
+            raise ValueError("Provide the SFT source run and a separate evaluation run ID.")
+        if examples_per_set < 0:
+            raise ValueError("examples_per_set must be nonnegative")
+        checkpoints = ("base", "sft")
+        for checkpoint in checkpoints:
+            print(run_eval.remote(run_id, checkpoint, source_run_id, examples_per_set))
+        if not examples_per_set:
+            print(run_score.remote(run_id, checkpoints))
+        return
     if stage in {"all", "cache"}:
         print(cache_weights.remote())
     if stage in {"all", "smoke"}:
